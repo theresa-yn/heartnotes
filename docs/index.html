@@ -1378,6 +1378,7 @@
     #phone-form [hidden] {display:none!important}
     #sms-submit {background:var(--coffee);color:var(--on-coffee);box-shadow:none}
     #sms-reset {display:block;margin:10px auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
+    #journal-status:not(:empty) {padding:10px 12px;background:var(--wash);color:var(--muted);font:14px system-ui;border-radius:12px}
     #sms-status {margin:10px 0;color:var(--ink);font:14px/1.45 system-ui}
     #number-help {display:block;margin:0 auto 12px}
     #phone-form #sms-submit {min-width:160px;min-height:44px}
@@ -1559,6 +1560,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 
   <!-- History Screen -->
   <div id="history-screen" class="content hidden">
+    <div id="journal-status" role="status" aria-live="polite"></div>
     <div class="landscape">
 <h1 class="notes-heading">All notes</h1>
 <button id="shelfOpen" onclick="album.shelf()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v16H3zM3 8h5M3 16h5M10 5l5-1 5 15-5 1zM12 9l4-1m-1 9 4-1"/></svg>Notebooks</button>
@@ -1783,7 +1785,8 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         try {
           if (pending) {
             status.textContent = 'Checking code…';
-            await pending.confirm(code.value.trim());
+            const credential = await pending.confirm(code.value.trim());
+            if (credential?.user) openJournal(credential.user);
             restart();
             phone.value = '';
           } else {
@@ -2645,6 +2648,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
           // Try to reinitialize Firebase
           setTimeout(async () => {
             if (initializeFirebase()) {
+              initFirebaseAuth();
               message.textContent = 'Firebase loaded! You can now sign in.';
               message.style.color = '#34c759';
               message.style.background = 'rgba(52, 199, 89, 0.15)';
@@ -2842,19 +2846,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
           }
         }
         
-        // User signed in successfully
-        currentUser = {
-          id: result.user.uid,
-          email: result.user.email,
-          name: result.user.displayName,
-          photoURL: result.user.photoURL,
-          isFirebase: true
-        };
-        
-        // Load reflections in background
-        await loadReflections();
-        
-        // The auth observer opens the timeline after loading this account.
+        openJournal(result.user);
       } catch (error) {
         console.error('❌ Google sign-in error (outer catch):', error);
         console.error('Error code:', error.code);
@@ -3091,30 +3083,9 @@ Need help? Check the console for any error messages.`;
           await auth.signOut();
         }
         
-        // Preserve local journals; only sign out the user
-        currentUser = null;
-        
-        // Hide sign out button and show auth screen
-        document.getElementById('sign-out-btn').style.display = 'none';
-        document.getElementById('history-screen').classList.add('hidden');
-        document.getElementById('auth-screen').classList.remove('hidden');
-        
-        // Hide options menu buttons when signed out
-        document.getElementById('start-journaling-btn').style.display = 'none';
-        document.getElementById('past-reflections-btn').style.display = 'none';
-        document.getElementById('home-btn').style.display = 'none';
-        
-        console.log('User signed out successfully - ready for account switching');
-        
+        if (!auth?.currentUser && currentUser) applyAuthState(null);
       } catch (err) {
-        console.error('Sign out error:', err);
-        
-        // Force sign out even if there's an error
-        currentUser = null;
-        reflections = [];
-        document.getElementById('sign-out-btn').style.display = 'none';
-        document.getElementById('history-screen').classList.add('hidden');
-        document.getElementById('auth-screen').classList.remove('hidden');
+        alert('Sign-out failed. Please try again.');
       }
     }
     window.handleSignOut = handleSignOut;
@@ -3342,15 +3313,17 @@ Need help? Check the console for any error messages.`;
           console.error('Firebase user detected but no user ID available');
           return;
         }
-        console.log('Loading reflections for Firebase user:', userId);
+        const session = currentUser;
+        let timer;
         try {
-          const snapshot = await db.collection('reflections')
-            .where('userId', '==', userId)
-            .get();
-          
+          const request = db.collection('reflections').where('userId', '==', userId)
+            .get({source:'server'});
+          const snapshot = await Promise.race([request, new Promise((_,reject) => {
+            timer = setTimeout(() => reject({code:'deadline-exceeded'}), 30000);
+          })]);
+          if (session !== currentUser || getCurrentUserId() !== userId) return;
+          session.readError = null;
           trackDatabaseOperation('reads');
-          
-          if (getCurrentUserId() !== userId) return;
           journalLoadFailed = false;
           reflections = snapshot.docs.map(doc => ({
             ...doc.data(),
@@ -3362,11 +3335,12 @@ Need help? Check the console for any error messages.`;
           // Do not overwrite local backups with a partial cache or another user's data.
           return;
         } catch (error) {
-          if (getCurrentUserId() !== userId) return;
+          if (session !== currentUser || getCurrentUserId() !== userId) return;
+          session.readError = error.code;
           journalLoadFailed = true;
           console.warn('Heartnotes could not read the journal.', error.code);
           return;
-        }
+        } finally { clearTimeout(timer); }
       }
 
       // Fallback for non-Firebase users (should not happen in current setup)
@@ -3685,7 +3659,7 @@ Need help? Check the console for any error messages.`;
 
     function debugReflections() {
       console.log('=== DEBUG REFLECTIONS ===');
-      console.log('Reflections array:', reflections);
+      if (currentUser?.loading) return;
       console.log('Reflections length:', reflections.length);
       console.log('localStorage reflections:', localStorage.getItem('reflections'));
       
@@ -4148,7 +4122,7 @@ Need help? Check the console for any error messages.`;
 
     function refreshHistoryDisplay() {
       console.log('Refreshing history display with', reflections.length, 'reflections');
-      console.log('Reflections array:', reflections);
+      if (currentUser?.loading) return;
       const list = document.getElementById('history-list');
       
       if (!list) {
@@ -4200,8 +4174,7 @@ Need help? Check the console for any error messages.`;
         retry.onclick = async () => {
           if (editingIndex !== null || isSaving) return;
           retry.disabled = true;
-          await loadReflections();
-          refreshHistoryDisplay();
+          await refreshSignedInJournal();
         };
         list.append(warning,retry);
         if (!reflections.length) return;
@@ -4470,11 +4443,10 @@ Need help? Check the console for any error messages.`;
 
     // Track database operations for quota management
     function trackDatabaseOperation(operation) {
-      const today = new Date().toDateString();
-      const key = `${operation}_${today}`;
-      const current = parseInt(localStorage.getItem(key) || '0');
-      localStorage.setItem(key, (current + 1).toString());
-      console.log(`📊 Database ${operation}: ${current + 1} today`);
+      try {
+        const key = operation + '_' + new Date().toDateString();
+        localStorage.setItem(key, String(Number(localStorage.getItem(key) || 0) + 1));
+      } catch { /* A local usage counter must never block the journal. */ }
     }
 
     // Check and display quota status
@@ -4744,7 +4716,7 @@ Need help? Check the console for any error messages.`;
       const title = document.getElementById('title').value.trim();
       const hasImages = currentCount > 0;
       
-      if (hasImages && !recognition) {
+      if (hasImages && !recognition && !currentUser?.loading) {
         const saveButton = document.getElementById('save');
         if (saveButton && saveButton.disabled) {
           saveButton.disabled = false;
@@ -4764,7 +4736,7 @@ Need help? Check the console for any error messages.`;
       });
       
       if (saveButton) {
-        saveButton.disabled = !!recognition || !canSaveResult;
+        saveButton.disabled = !!currentUser?.loading || !!recognition || !canSaveResult;
         console.log('🔧 Save button disabled set to:', !canSaveResult);
       }
       
@@ -4828,7 +4800,7 @@ Need help? Check the console for any error messages.`;
     }
     
     async function saveReflection() {
-      if (recognition || !canSave()) return;
+      if (currentUser?.loading || recognition || !canSave()) return;
       if (isSaving) {
         console.log('💾 Save already in progress, ignoring duplicate click');
         return;
@@ -5024,7 +4996,7 @@ Need help? Check the console for any error messages.`;
                 // Additional check to ensure save button is enabled if we have title and images
                 const title = document.getElementById('title').value.trim();
                 const hasImages = Array.isArray(currentImages) && currentImages.length > 0;
-                if (hasImages && !recognition) {
+                if (hasImages && !recognition && !currentUser?.loading) {
                   const saveButton = document.getElementById('save');
                   saveButton.disabled = false;
                   console.log('🔧 Force-enabled save button due to title + images');
@@ -5266,20 +5238,7 @@ Need help? Check the console for any error messages.`;
       try {
         const result = await auth.getRedirectResult();
         if (result.user) {
-          console.log('✅ Redirect authentication successful');
-          currentUser = {
-            id: result.user.uid,
-            email: result.user.email,
-            name: result.user.displayName,
-            photoURL: result.user.photoURL,
-            isFirebase: true
-          };
-          
-          // Load reflections first
-          await loadReflections();
-          
-        // The auth observer opens the timeline after loading this account.
-          console.log('User signed in successfully via redirect');
+          openJournal(result.user);
         } else {
           // Check if there was an error during redirect
           const urlParams = new URLSearchParams(window.location.search);
@@ -5334,10 +5293,7 @@ Need help? Check the console for any error messages.`;
       if (initializeFirebase()) {
           firebaseInitialized = true;
         console.log('Firebase initialized successfully');
-        await initFirebaseAuth();
-        
-        // Check for redirect authentication result
-        await handleRedirectResult();
+        initFirebaseAuth();
           break;
       } else {
           console.log(`Firebase initialization attempt ${i + 1} failed, retrying...`);
@@ -5366,65 +5322,90 @@ Need help? Check the console for any error messages.`;
       
     }
     
-    // Initialize Firebase Auth
-    async function initFirebaseAuth() {
+    // All sign-in paths converge here. A delayed observer and a credential
+    // callback for the same account must not recreate the editor.
+    function openJournal(user) {
+      if (!user || auth.currentUser?.uid !== user.uid) return;
+      if (currentUser?.id === user.uid) return;
+      showAuthScreen();
+      currentUser = {
+        id: user.uid, email: user.email, name: user.displayName,
+        photoURL: user.photoURL, isFirebase: true
+      };
+      reflections = [];
+      journalLoadFailed = false;
+      showMainScreen();
+      showEntryScreen();
+      return refreshSignedInJournal();
+    }
+
+    async function refreshSignedInJournal() {
+      const session = currentUser;
+      if (!session || session.loading || editingIndex !== null || isSaving) return;
+      session.loading = true;
+      const status = document.getElementById('journal-status');
+      status.textContent = 'Loading your notes…';
+      document.getElementById('history-list').setAttribute('aria-busy','true');
+      checkSaveEnabled();
       try {
-        // Check for redirect result first (in case user just came back from redirect)
-        try {
-          const result = await auth.getRedirectResult();
-          if (result.user) {
-            console.log('User signed in via redirect:', result.user);
-            // The onAuthStateChanged will handle the rest
-          }
-        } catch (redirectError) {
-          console.log('No redirect result or error:', redirectError);
+        await loadReflections();
+        if (currentUser !== session) return;
+        if (journalLoadFailed && navigator.onLine !== false &&
+            ['unavailable','deadline-exceeded','unauthenticated','aborted'].includes(session.readError)) {
+          status.textContent = 'Reconnecting to your journal…';
+          await new Promise(resolve => setTimeout(resolve, 900));
+          if (currentUser !== session) return;
+          await loadReflections();
         }
-        
-        // Check for existing session with error handling
-        auth.onAuthStateChanged(async (user) => {
-          if (user) {
-            // User is signed in
-            currentUser = {
-              id: user.uid,
-              email: user.email,
-              name: user.displayName,
-              photoURL: user.photoURL,
-              isFirebase: true
-            };
-            console.log('Firebase user signed in:', {
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName
-            });
-            
-            reflections = [];
-            await loadReflections();
-            if (getCurrentUserId() !== user.uid) return;
-            showMainScreen();
-            goBackToPastReflections();
-          } else {
-            currentUser = null;
-            // User is signed out
-            console.log('No Firebase user signed in');
-            showAuthScreen();
-          }
-        }, (error) => {
-          console.error('Auth state change error:', error);
-          // Handle sessionStorage errors gracefully
-          if (error.code === 'auth/storage-unsupported' || 
-              error.message.includes('sessionStorage') ||
-              error.message.includes('Unable to process request') ||
-              error.message.includes('missing initial state')) {
-            console.log('SessionStorage issue detected, showing auth screen');
-            showAuthScreen();
-          }
-        });
-      } catch (error) {
-        console.error('Firebase auth initialization error:', error);
-        showAuthScreen();
+      } finally {
+        if (session === currentUser) {
+          session.loading = false;
+          status.textContent = '';
+          document.getElementById('history-list').setAttribute('aria-busy','false');
+          checkSaveEnabled();
+          refreshHistoryDisplay();
+        }
       }
     }
-    
+
+    function applyAuthState(user) {
+      if (user) return openJournal(user);
+      if (auth.currentUser) return openJournal(auth.currentUser);
+      currentUser = null;
+      reflections = [];
+      journalLoadFailed = false;
+      document.getElementById('journal-status').textContent = '';
+      showAuthScreen();
+    }
+
+    let observedAuth = null;
+    function initFirebaseAuth() {
+      if (observedAuth === auth) return;
+      observedAuth = auth;
+      auth.onAuthStateChanged(applyAuthState, () => {
+        observedAuth = null;
+        if (!auth.currentUser) showAuthScreen();
+        const message = document.getElementById('auth-message');
+        message.textContent = 'Sign-in could not finish. Please try again.';
+        message.style.display = 'block';
+      });
+      // Subscribe before checking redirects. SMS and restored sessions do not
+      // need to wait for a Google redirect result.
+      void handleRedirectResult();
+    }
+
+    function resumeJournal() {
+      const user = auth?.currentUser;
+      if (!user) return;
+      if (currentUser?.id !== user.uid) openJournal(user);
+      else if (journalLoadFailed) refreshSignedInJournal();
+    }
+    window.addEventListener('online', resumeJournal);
+    window.addEventListener('pageshow', event => { if (event.persisted) resumeJournal(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resumeJournal();
+    });
+
     // Wait for DOM and scripts to load
     function startApp() {
       // Give a little time for scripts to load
