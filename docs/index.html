@@ -1355,6 +1355,16 @@
       #sign-out-btn {font-size:11px!important}
     }
   </style>
+  <style>
+    #auth-screen {justify-content:safe center;padding-bottom:36px}
+    #phone-form {width:min(325px,100%);margin:18px auto;font-size:14px}
+    #phone-form input {box-sizing:border-box;width:100%;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--wash);color:var(--ink);font-size:16px}
+    #phone-form [hidden] {display:none!important}
+    #sms-submit {background:var(--coffee);color:var(--on-coffee);box-shadow:none}
+    #sms-reset {display:block;margin:10px auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
+    #sms-status {margin:10px 0}
+    #phone-form small {display:block;color:var(--muted);line-height:1.5}
+  </style>
 </head>
   <body>
     <!-- Elegant Modal System -->
@@ -1451,11 +1461,17 @@
         Continue with Google
       </button>
       
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin: 20px 0;">One-click sign-in with your Google account</p>
-      
-      
     </div>
-    
+    <form id="phone-form">
+      <label for="phone-number">or use your phone number</label>
+      <input id="phone-number" type="tel" autocomplete="tel" placeholder="+1 555 123 4567" required>
+      <input id="sms-code" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
+      <div id="sms-check"></div>
+      <button id="sms-submit" class="button" type="submit">Send code</button>
+      <button id="sms-reset" type="button" hidden>Change number or request a new code</button>
+      <div id="sms-status" role="status"></div>
+      <small>By requesting a code, you agree to receive a verification text and share your number with Google for abuse prevention. SMS rates may apply.</small>
+    </form>
     <div id="auth-message" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
   </div>
 
@@ -1554,6 +1570,77 @@
     let auth;
     let db;
     
+    // Keep both sign-in methods on the same Firebase auth observer.
+    function setupPhoneSignIn() {
+      const byId = id => document.getElementById(id);
+      const form = byId('phone-form');
+      const phone = byId('phone-number');
+      const code = byId('sms-code');
+      const submit = byId('sms-submit');
+      const reset = byId('sms-reset');
+      const status = byId('sms-status');
+      let pending = null;
+      let verifier = null;
+
+      function restart() {
+        pending = null;
+        phone.readOnly = false;
+        code.value = '';
+        code.hidden = reset.hidden = true;
+        code.required = false;
+        submit.textContent = 'Send code';
+        status.textContent = '';
+      }
+      reset.onclick = () => { restart(); phone.focus(); };
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (submit.disabled) return;
+        const number = phone.value.replace(/[()\s.-]/g, '');
+        if (!auth) {
+          status.textContent = 'Sign-in is loading. Please try again in a moment.';
+          return;
+        }
+        if (!pending && !/^\+[1-9]\d{6,14}$/.test(number)) {
+          status.textContent = 'Include the country code, starting with +.';
+          phone.focus();
+          return;
+        }
+        submit.disabled = reset.disabled = phone.readOnly = true;
+        try {
+          if (pending) {
+            status.textContent = 'Checking code…';
+            await pending.confirm(code.value.trim());
+            restart();
+            phone.value = '';
+          } else {
+            status.textContent = 'Requesting a code…';
+            verifier = new firebase.auth.RecaptchaVerifier('sms-check', {size:'invisible'});
+            pending = await auth.signInWithPhoneNumber(number, verifier);
+            code.hidden = reset.hidden = false;
+            code.required = true;
+            submit.textContent = 'Verify code';
+            status.textContent = 'Enter the code from your text message.';
+            code.focus();
+          }
+        } catch (error) {
+          if (error.code === 'auth/code-expired' || error.code === 'auth/session-expired') {
+            restart();
+            status.textContent = 'That code expired. Request a new one.';
+          } else if (error.code === 'auth/too-many-requests') {
+            status.textContent = 'Please wait before trying again.';
+          } else {
+            status.textContent = pending ? 'Could not verify that code. Try again or request another.' :
+              'Could not send a code. Check your number or use Google sign-in.';
+          }
+        } finally {
+          submit.disabled = reset.disabled = false;
+          phone.readOnly = !!pending;
+          if (verifier) { verifier.clear(); verifier = null; }
+        }
+      };
+    }
+    setupPhoneSignIn();
+
     function initializeFirebase() {
       try {
         // Check if Firebase is available
