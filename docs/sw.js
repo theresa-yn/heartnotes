@@ -1,5 +1,5 @@
 // sw.js - Service Worker for Heartnotes
-const CACHE_NAME = "heartnotes-cache-v8"; // bumped to invalidate old caches
+const CACHE_NAME = "heartnotes-cache-v9"; // bumped to invalidate old caches
 const OFFLINE_URL = "offline.html";
 // Files to cache
 const FILES_TO_CACHE = [
