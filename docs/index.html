@@ -97,24 +97,6 @@
       }
     };
     
-    window.signInWithGoogle = function() {
-      // Smart placeholder - checks if real function is loaded
-      var currentFunc = window.signInWithGoogle;
-      // Real function will be async and much longer (>500 chars)
-      if (currentFunc && currentFunc.toString().length > 500 && currentFunc.toString().includes('async')) {
-        return currentFunc();
-      }
-      // Not ready - wait and retry
-      setTimeout(function() {
-        var func = window.signInWithGoogle;
-        if (func && func.toString().length > 500 && func.toString().includes('async')) {
-          func();
-        } else {
-          alert('Please wait 3-5 seconds for the page to fully load, then try again.');
-        }
-      }, 1000);
-    };
-    
     // Add placeholder functions for menu buttons
     window.showEntryScreen = function() {
       alert('Entry screen function loading...');
@@ -141,9 +123,9 @@
   </script>
   
   <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <style>
     :root { --journal-font: 'Courier New', Courier, monospace; }
     html, body, button, input, textarea, select, option, dialog, pre, code { font-family:var(--journal-font); }
@@ -1378,6 +1360,17 @@
   </style>
   <style>
     #auth-screen {justify-content:safe center;padding-bottom:36px}
+    #auth-screen.checking #phone-form, #auth-screen.checking #google-options,
+    #auth-screen:not(.checking) #session-check {display:none!important}
+    #auth-screen:has(#sms-code:not([hidden])) #google-options,
+    #phone-form:has(#sms-code:not([hidden])) :is(label,small,#phone-number) {display:none!important}
+    #auth-screen button {touch-action:manipulation}
+    #auth-screen input, #entry-screen :is(input,textarea) {
+      -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important
+    }
+    #auth-screen #auth-message {color:var(--ink)!important;background:var(--wash)!important;border:0!important}
+    #sms-code {text-align:center;letter-spacing:.18em}
+    #sms-code::placeholder {letter-spacing:normal}
     #phone-form {width:min(325px,100%);margin:18px auto;font-size:14px}
     #phone-form input {box-sizing:border-box;width:100%;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--wash);color:var(--ink);font-size:16px}
     #phone-form [hidden] {display:none!important}
@@ -1532,13 +1525,13 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
   </div>
 
   <!-- Authentication Screen -->
-  <div id="auth-screen" class="content screen-transition">
+  <div id="auth-screen" class="content screen-transition checking">
     <img class="sheep" src="apple-touch-icon.png" alt="">
     <h2 class="app-title">heartnotes</h2>
     <p>A quiet place for prayer, gratitude, and daily reflection.</p>
     
-    <!-- Firebase Auth Options -->
-    <div style="text-align: center; margin-top: 30px;">
+    <p id="session-check" role="status">Checking your sign-in…</p>
+    <div id="google-options" style="text-align: center; margin-top: 30px;">
       <!-- Google Sign In Button -->
       <button class="button firebase-google-btn" id="google-signin-btn" style="background: #4285f4; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; padding: 10px 20px; margin: 0 auto; border-radius: 20px; font-weight: 500; box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3); transition: all 0.2s ease;">
         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -1555,14 +1548,14 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       <label for="phone-number">or sign in by phone</label>
       <input id="phone-number" type="tel" autocomplete="tel" aria-describedby="number-help" placeholder="(555) 123-4567" required>
       <small id="number-help">US or Canada (+1) · 10 digits. Elsewhere, include + and the country code.</small>
-      <input id="sms-code" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
+      <input id="sms-code" enterkeyhint="done" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
       <div id="sms-check"></div>
       <button id="sms-submit" class="button" type="submit">Send code</button>
       <button id="sms-reset" type="button" hidden>Change number or request a new code</button>
       <div id="sms-status" role="status"></div>
       <small>By requesting a code, you agree to receive a verification text and share your number with Google for abuse prevention. SMS rates may apply.</small>
     </form>
-    <div id="auth-message" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
+    <div id="auth-message" role="status" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
   </div>
 
   <div hidden>
@@ -1752,7 +1745,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     };
 
     // Initialize Firebase
-    let firebase;
+    // Firebase compat exposes window.firebase after the deferred scripts run.
     let auth;
     let db;
     
@@ -1765,6 +1758,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       const submit = byId('sms-submit');
       const reset = byId('sms-reset');
       const status = byId('sms-status');
+      const google = byId('google-signin-btn');
+      code.oninput = () => {
+        if (!pending || submit.disabled) return;
+        code.value = code.value.replace(/[^0-9]/g, '');
+        if (code.value.length === 6) form.requestSubmit?.();
+      };
       const clearOldStatus = () => {
         const message = byId('auth-message');
         if (message) message.style.display = 'none';
@@ -1786,7 +1785,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       reset.onclick = () => { restart(); phone.focus(); };
       form.onsubmit = async event => {
         event.preventDefault();
-        if (submit.disabled) return;
+        if (submit.disabled || google.disabled) return;
         clearOldStatus();
         let number = phone.value.replace(/[()\s.-]/g, '');
         if (/^[2-9]\d{9}$/.test(number)) number = '+1' + number;
@@ -1800,7 +1799,8 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
           status.textContent = 'Enter 10 digits for the US or Canada. For other countries, start with + and the country code.';
           return;
         }
-        submit.disabled = reset.disabled = phone.readOnly = true;
+        google.disabled = submit.disabled = reset.disabled = phone.readOnly = code.readOnly = true;
+        submit.textContent = pending ? 'Checking…' : 'Sending…';
         try {
           if (pending) {
             status.textContent = 'Checking code…';
@@ -1817,6 +1817,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
             code.required = true;
             submit.textContent = 'Verify code';
             status.textContent = 'Enter the six-digit code sent to •••• ' + number.slice(-4) + '.';
+            code.readOnly = false;
             code.focus();
           }
         } catch (error) {
@@ -1830,7 +1831,9 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
               'Could not send a code. Check the number and try again. Google may open a different journal.';
           }
         } finally {
-          submit.disabled = reset.disabled = false;
+          google.disabled = submit.disabled = reset.disabled = code.readOnly = false;
+          submit.textContent = pending ? 'Verify code' : 'Send code';
+          if (pending && code.value) { code.focus(); code.select?.(); }
           phone.readOnly = !!pending;
           if (verifier) { verifier.clear(); verifier = null; }
         }
@@ -1847,7 +1850,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         }
         
         // Initialize Firebase
-        firebase = window.firebase;
+        const firebase = window.firebase;
         
         // Check if already initialized
         if (firebase.apps.length === 0) {
@@ -2490,6 +2493,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 
     // Show auth screen
     function showAuthScreen() {
+      document.getElementById('auth-screen').classList.remove('checking');
       album.reset();
       document.getElementById('auth-message').style.display = 'none';
       document.getElementById('auth-screen').classList.remove('hidden');
@@ -2622,322 +2626,39 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     // Firebase Google Sign-In - MOBILE-OPTIMIZED APPROACH
     // Make sure function is in global scope - define it multiple ways for compatibility
     async function signInWithGoogle() {
-      // Wrap everything in try-catch to ensure errors are always shown
+      const google = document.getElementById('google-signin-btn');
+      const sms = document.getElementById('sms-submit');
+      const message = document.getElementById('auth-message');
+      if (google.disabled || sms.disabled) return;
+      if (auth?.currentUser) return openJournal(auth.currentUser);
+      google.disabled = sms.disabled = true;
+      message.style.display = 'block';
+      message.textContent = 'Opening Google…';
       try {
-        console.log('🔵 signInWithGoogle called');
-        
-        const message = document.getElementById('auth-message');
-        
-        // Always show message area and clear any previous messages
-        if (!message) {
-          console.error('❌ Auth message element not found!');
-          alert('❌ ERROR\n\nCannot find message element. Please refresh the page.');
-          return;
-        }
-        
-        // Make sure message is visible and show loading state
-        message.style.display = 'block';
-        message.style.visibility = 'visible';
-        message.style.opacity = '1';
-        message.style.zIndex = '9999';
-        message.style.position = 'relative';
-        message.textContent = 'Starting sign-in...';
-        message.style.color = '#34c759';
-        message.style.background = 'rgba(52, 199, 89, 0.15)';
-        message.style.border = '2px solid rgba(52, 199, 89, 0.5)';
-        message.style.padding = '15px';
-        message.style.fontSize = '1rem';
-        message.style.fontWeight = '500';
-        
-        // Force scroll to message
-        setTimeout(() => {
-          message.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 50);
-        
-        try {
-        // Check if Firebase is initialized
-        if (!firebase || !auth) {
-          console.error('❌ Firebase not initialized:', { firebase: !!firebase, auth: !!auth });
-          message.textContent = 'Firebase is loading... Please wait a moment and try again.';
-          message.style.display = 'block';
-          message.style.color = '#ff3b30';
-          message.style.background = 'rgba(255, 59, 48, 0.15)';
-          message.style.border = '2px solid rgba(255, 59, 48, 0.5)';
-          
-          // Try to reinitialize Firebase
-          setTimeout(async () => {
-            if (initializeFirebase()) {
-              initFirebaseAuth();
-              message.textContent = 'Firebase loaded! You can now sign in.';
-              message.style.color = '#34c759';
-              message.style.background = 'rgba(52, 199, 89, 0.15)';
-              message.style.border = '2px solid rgba(52, 199, 89, 0.5)';
-              setTimeout(() => {
-                message.style.display = 'none';
-              }, 2000);
-            } else {
-              message.textContent = 'Firebase failed to load. Please refresh the page.';
-              message.style.color = '#ff3b30';
-              message.style.background = 'rgba(255, 59, 48, 0.15)';
-              message.style.border = '2px solid rgba(255, 59, 48, 0.5)';
-            }
-          }, 2000);
-          return;
-        }
-        
-        console.log('✅ Firebase initialized');
-        
-        // Detect mobile devices - use redirect directly for better compatibility
-        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        const isInAppBrowser = /(FBAN|FBAV|Instagram|Line|LinkedInApp|Messenger|Pinterest|Snapchat|Twitter|WhatsApp|wv)/i.test(navigator.userAgent);
-        
-        // Sign in with Google
         const provider = new firebase.auth.GoogleAuthProvider();
-        
-        // Configure provider to help with browser compatibility
-        provider.addScope('email');
-        provider.addScope('profile');
-        provider.setCustomParameters({
-          'prompt': 'select_account',
-          'hd': '' // Allow any domain
-        });
-        
-        let result;
-        
-        // For mobile or in-app browsers, use redirect directly (more reliable)
-        if (isMobile || isInAppBrowser) {
-          console.log('Mobile/in-app browser detected, using redirect method...');
-          console.log('Current domain:', window.location.hostname);
-          console.log('Auth domain:', firebaseConfig.authDomain);
-          
-          message.textContent = 'Redirecting to Google sign-in...';
-          message.style.display = 'block';
-          message.style.visibility = 'visible';
-          message.style.opacity = '1';
-          message.style.color = '#34c759';
-          message.style.background = 'rgba(52, 199, 89, 0.15)';
-          message.style.border = '2px solid rgba(52, 199, 89, 0.5)';
-          message.style.fontSize = '1rem';
-          message.style.padding = '15px';
-          message.style.fontWeight = '500';
-          
-          // Force scroll to message
-          setTimeout(() => {
-            message.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 100);
-          
-          try {
-            console.log('🔄 Calling signInWithRedirect...');
-            // Store redirect attempt timestamp to detect if it actually happened
-            localStorage.setItem('redirectAttempt', Date.now().toString());
-            
-            await auth.signInWithRedirect(provider);
-            
-            console.log('✅ Redirect initiated successfully');
-            // If we get here, redirect was initiated successfully
-            // The page will navigate away, so we don't need to do anything
-            return;
-          } catch (redirectError) {
-            // Clear the redirect attempt marker
-            localStorage.removeItem('redirectAttempt');
-            
-            console.error('❌ Redirect failed:', redirectError);
-            console.error('Error code:', redirectError.code);
-            console.error('Error message:', redirectError.message);
-            console.error('Full error object:', JSON.stringify(redirectError, null, 2));
-            
-            // Show detailed error message
-            let errorMsg = '';
-            if (redirectError.code === 'auth/unauthorized-domain') {
-              errorMsg = `Domain "${window.location.hostname}" is not authorized.\n\nAdd it to Firebase authorized domains:\nhttps://console.firebase.google.com/project/spiritual-journey-e3330/authentication/settings`;
-            } else if (redirectError.code === 'auth/operation-not-allowed') {
-              errorMsg = 'Google sign-in is not enabled.\n\nEnable it in Firebase console:\nhttps://console.firebase.google.com/project/spiritual-journey-e3330/authentication/providers';
-            } else if (redirectError.message && redirectError.message.includes('redirect_uri_mismatch')) {
-              errorMsg = 'OAuth redirect URI not configured.\n\nAdd "https://' + window.location.hostname + '/__/auth/handler" to Google Cloud Console.';
-            } else {
-              errorMsg = 'Sign-in failed: ' + (redirectError.message || redirectError.code || 'Unknown error');
-            }
-            
-            // Update message with error - make it VERY visible
-            message.textContent = errorMsg;
-            message.style.display = 'block';
-            message.style.visibility = 'visible';
-            message.style.opacity = '1';
-            message.style.color = '#ff3b30';
-            message.style.fontSize = '0.95rem';
-            message.style.padding = '20px';
-            message.style.marginTop = '20px';
-            message.style.background = 'rgba(255, 59, 48, 0.25)';
-            message.style.border = '3px solid #ff3b30';
-            message.style.borderRadius = '12px';
-            message.style.fontWeight = '600';
-            message.style.lineHeight = '1.6';
-            message.style.boxShadow = '0 4px 12px rgba(255, 59, 48, 0.3)';
-            message.style.zIndex = '9999';
-            message.style.position = 'relative';
-            
-            // Scroll message into view
-            setTimeout(() => {
-              message.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 100);
-            
-            // Also log to console for debugging
-            console.error('❌ Sign-in error shown to user:', errorMsg);
-            
-            // ALWAYS show alert on mobile as primary notification
-            setTimeout(() => {
-              alert('❌ SIGN-IN ERROR\n\n' + errorMsg.replace(/\n/g, '\n'));
-            }, 400);
-            return;
-          }
-        }
-        
-        // For desktop browsers, try popup first
-        try {
-          result = await auth.signInWithPopup(provider);
-        } catch (popupError) {
-          console.error('Popup authentication error:', popupError);
-          
-          // Handle specific error cases
-          if (popupError.code === 'auth/popup-blocked') {
-            message.textContent = 'Popup blocked by browser. Please allow popups and try again.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          if (popupError.code === 'auth/popup-closed-by-user') {
-            message.textContent = 'Sign-in cancelled. Please try again.';
-            message.style.color = '#fbbf24';
-            return;
-          }
-          
-          if (popupError.code === 'auth/operation-not-allowed') {
-            message.textContent = 'Google sign-in is not enabled. Please contact support.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          if (popupError.code === 'auth/unauthorized-domain') {
-            message.textContent = 'Domain not authorized. Please access from the correct URL.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          // Handle the specific "disallowed_useragent" error
-          if (popupError.message.includes('disallowed_useragent') || 
-              popupError.message.includes('Access blocked') ||
-              popupError.message.includes('Use secure browsers')) {
-            message.textContent = 'Authentication blocked by browser security. Please try a different browser or access method.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          // Handle session storage issues
-          if (popupError.message.includes('missing initial state') || 
-              popupError.message.includes('sessionStorage') ||
-              popupError.message.includes('Unable to process request')) {
-            console.log('Session storage issue detected, using redirect method...');
-            message.textContent = 'Using secure sign-in method...';
-            
-            try {
-              await auth.signInWithRedirect(provider);
-              return; // Redirect will handle the rest
-            } catch (redirectError) {
-              console.error('Redirect also failed:', redirectError);
-              message.textContent = 'Sign-in failed. Please try refreshing the page and signing in again.';
-              message.style.color = '#ff6b6b';
-              return;
-            }
-          }
-          
-          // For any other popup errors, try redirect as fallback
-          console.log('Popup failed with unknown error, trying redirect method...');
-          message.textContent = 'Trying alternative sign-in method...';
-          
-          try {
-            await auth.signInWithRedirect(provider);
-            return; // Redirect will handle the rest
-          } catch (redirectError) {
-            console.error('Both popup and redirect failed:', redirectError);
-            message.textContent = 'Sign-in failed. Please try refreshing the page and signing in again.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-        }
-        
+        provider.setCustomParameters({prompt:'select_account'});
+        // Start inside the tap so Safari can keep the original journal open.
+        const result = await auth.signInWithPopup(provider);
         openJournal(result.user);
       } catch (error) {
-        console.error('❌ Google sign-in error (outer catch):', error);
-        console.error('Error code:', error.code);
-        console.error('Error message:', error.message);
-        console.error('Full error:', JSON.stringify(error, null, 2));
-        
-        // Provide more specific error messages
-        let errorMessage = 'Sign-in error: ';
-        if (error.code === 'auth/popup-closed-by-user') {
-          errorMessage += 'Sign-in was cancelled. Please try again.';
-        } else if (error.code === 'auth/popup-blocked') {
-          errorMessage += 'Popup was blocked. Please allow popups and try again.';
-        } else if (error.code === 'auth/unauthorized-domain') {
-          errorMessage = `Domain "${window.location.hostname}" not authorized.\n\nPlease add it to Firebase authorized domains.`;
-        } else if (error.code === 'auth/operation-not-allowed') {
-          errorMessage = 'Google sign-in not enabled. Please enable it in Firebase console.';
-        } else if (error.message && (error.message.includes('sessionStorage') || 
-                   error.message.includes('Unable to process request') ||
-                   error.message.includes('missing initial state'))) {
-          errorMessage = 'Browser storage issue. Please try refreshing the page or use a different browser.';
-        } else {
-          errorMessage += (error.message || error.code || 'Unknown error');
+        if (auth?.currentUser) return openJournal(auth.currentUser);
+        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+          message.style.display = 'none';
+          return;
         }
-        
-        // Make sure message element exists and is visible
-        if (message) {
-          message.textContent = errorMessage;
-          message.style.display = 'block';
-          message.style.visibility = 'visible';
-          message.style.opacity = '1';
-          message.style.color = '#ff3b30';
-          message.style.background = 'rgba(255, 59, 48, 0.2)';
-          message.style.border = '2px solid #ff3b30';
-          message.style.fontWeight = '600';
-          message.style.padding = '15px';
-          message.style.lineHeight = '1.5';
-          
-          // Scroll message into view
-          message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+          message.textContent = 'Continuing in this window…';
+          try {
+            await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+            return;
+          } catch { /* Show an actionable error below. */ }
         }
-        
-        // Always show alert as fallback
-        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (isMobile) {
-          setTimeout(() => {
-            alert('❌ Sign-In Error\n\n' + errorMessage.replace(/\n/g, ' '));
-          }, 300);
-        }
-        
-        // Also log to console
-        console.error('❌ Sign-in error shown to user:', errorMessage);
-        }
-      } catch (outerError) {
-        // Catch any errors in the error handling itself
-        console.error('❌ Error in error handler:', outerError);
-        const message = document.getElementById('auth-message');
-        if (message) {
-          message.textContent = 'Sign-in failed. Please check console for details.';
-          message.style.display = 'block';
-          message.style.visibility = 'visible';
-          message.style.opacity = '1';
-          message.style.color = '#ff3b30';
-          message.style.background = 'rgba(255, 59, 48, 0.25)';
-          message.style.border = '3px solid #ff3b30';
-          message.style.padding = '20px';
-          message.style.fontSize = '1rem';
-          message.style.fontWeight = '600';
-        }
-        alert('❌ SIGN-IN ERROR\n\nAn error occurred. Please check the page for details or refresh and try again.');
+        message.textContent = 'Google sign-in could not finish. Check your connection and try again in Safari or Chrome.';
+      } finally {
+        google.disabled = sms.disabled = false;
       }
     }
-    
+
     // CRITICAL: Explicitly assign to window for global access - this replaces the placeholder
     // Force assignment immediately after function definition - MUST replace placeholder
     if (typeof signInWithGoogle === 'function') {
@@ -5273,7 +4994,7 @@ Need help? Check the console for any error messages.`;
         console.error('Redirect authentication error:', error);
         // Don't show error if it's just "no redirect result" (normal case)
         if (error.code !== 'auth/credential-already-in-use' && 
-            !error.message.includes('no redirect result')) {
+            !error.message?.includes('no redirect result')) {
           const message = document.getElementById('auth-message');
           message.textContent = 'Sign-in error. Please try again.';
           message.style.color = '#ff6b6b';
@@ -5321,8 +5042,12 @@ Need help? Check the console for any error messages.`;
       }
       
       if (!firebaseInitialized) {
-        console.log('Firebase not configured after retries, showing auth screen');
-        showAuthScreen();
+        const check = document.getElementById('session-check');
+        check.textContent = 'Could not connect to sign-in. ';
+        const retry = document.createElement('button');
+        retry.textContent = 'Try again';
+        retry.onclick = () => location.reload();
+        check.append(retry);
       }
       
       setInterval(updateDateTime, 1000);
@@ -5331,7 +5056,7 @@ Need help? Check the console for any error messages.`;
       // Never retry deletions from an earlier session on startup.
       
       // Check quota status
-      checkQuotaStatus();
+      try { checkQuotaStatus(); } catch { /* Optional browser storage. */ }
       
       // Check storage health
       checkStorageHealth();
@@ -5364,6 +5089,10 @@ Need help? Check the console for any error messages.`;
       session.loading = true;
       const status = document.getElementById('journal-status');
       status.textContent = 'Loading your notes…';
+      const slow = setTimeout(() => {
+        if (session === currentUser && session.loading && !journalLoadFailed)
+          status.textContent = 'Signed in. Your notes and photos are still loading. You can start typing now.';
+      }, 3500);
       document.getElementById('history-list').setAttribute('aria-busy','true');
       checkSaveEnabled();
       try {
@@ -5377,6 +5106,7 @@ Need help? Check the console for any error messages.`;
           await loadReflections();
         }
       } finally {
+        clearTimeout(slow);
         if (session === currentUser) {
           session.loading = false;
           status.textContent = '';
@@ -5401,7 +5131,15 @@ Need help? Check the console for any error messages.`;
     function initFirebaseAuth() {
       if (observedAuth === auth) return;
       observedAuth = auth;
-      auth.onAuthStateChanged(applyAuthState, () => {
+      const fallback = setTimeout(() => {
+        if (auth.currentUser) openJournal(auth.currentUser);
+        else document.getElementById('auth-screen').classList.remove('checking');
+      }, 5000);
+      auth.onAuthStateChanged(user => {
+        clearTimeout(fallback);
+        return applyAuthState(user);
+      }, () => {
+        clearTimeout(fallback);
         observedAuth = null;
         if (!auth.currentUser) showAuthScreen();
         const message = document.getElementById('auth-message');
@@ -5427,18 +5165,15 @@ Need help? Check the console for any error messages.`;
 
     // Wait for DOM and scripts to load
     function startApp() {
-      // Give a little time for scripts to load
-      setTimeout(() => {
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', initializeApp);
-        } else {
-          initializeApp();
-        }
-      }, 100);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeApp, {once:true});
+      } else {
+        initializeApp();
+      }
     }
-    
+
     startApp();
-    
+
     // Set up button click handler - use immediate execution if DOM is ready, otherwise wait
     function setupGoogleSignInButton() {
       const googleBtn = document.getElementById('google-signin-btn');
@@ -5572,31 +5307,8 @@ Need help? Check the console for any error messages.`;
         // Prevent pull-to-refresh
         document.body.style.overscrollBehavior = 'none';
         
-        // Prevent zoom on double tap
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function (event) {
-          const now = (new Date()).getTime();
-          if (now - lastTouchEnd <= 300) {
-            event.preventDefault();
-          }
-          lastTouchEnd = now;
-        }, false);
-        
-        // Prevent context menu on long press
-        document.addEventListener('contextmenu', function(e) {
-          e.preventDefault();
-        });
       }
     });
-
-    // Prevent browser back/forward navigation
-    window.addEventListener('popstate', function(event) {
-      // Prevent going back to previous page
-      history.pushState(null, null, location.href);
-    });
-
-    // Push initial state to prevent back navigation
-    history.pushState(null, null, location.href);
   </script>
 </body>
 </html>
