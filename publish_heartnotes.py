@@ -212,6 +212,22 @@ def publish():
         raise SystemExit('Deployment cancelled. Your private backup is still available.')
     if saved!={fingerprint(doc) for doc in records(uid)}:
         raise SystemExit('Journal changed during verification. Please make a fresh backup.')
+    deploy_design()
+
+def publish_after_local_backup():
+    print('Design only • heartnotes-xyz.web.app')
+    print('This option never reads or uploads your journal. It cannot check the copy on your Mac.')
+    print('Open your downloaded private backup and compare it with Heartnotes, including older notes and photos.')
+    print('A Safari page archive or an empty cloud search does not confirm a complete backup.')
+    print('If you have no verified copy, anything is missing, or you have unsaved changes, press Enter to stop.')
+    print('Publishing updates Firebase Hosting only. Notes stored only on a device may not appear in the cloud timeline.')
+    if input('Only if you checked all your writing and photos, type PUBLISH to update the design: ').strip()!='PUBLISH':
+        raise SystemExit('Stopped. Nothing was published.')
+    deploy_design()
+
+def deploy_design():
+    import tempfile
+    os.umask(0o077)
     with tempfile.TemporaryDirectory() as directory:
         for name,expected in FILES.items():
             data=(Path(__file__).resolve().parent/name).read_bytes()
@@ -222,10 +238,15 @@ def publish():
             dest.write_bytes(data)
         subprocess.run(['firebase','deploy','--project',PROJECT,'--config','firebase.heartnotes-xyz.json',
                          '--only','hosting:heartnotes-xyz'],cwd=directory,check=True)
-    print('Firebase Hosting release completed. Keep your ZIP private.')
+    print('Firebase Hosting release completed. Keep your backup private.')
 
 if __name__=='__main__':
     try:
-        publish()
+        if sys.argv[1:]==['--design-only']:
+            publish_after_local_backup()
+        elif not sys.argv[1:]:
+            publish()
+        else:
+            raise SystemExit('Unknown option. Nothing was published.')
     except urllib.error.HTTPError as e:
         raise SystemExit(f'Google returned HTTP {e.code}. Check Google account and project permissions. No deployment started.')
