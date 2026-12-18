@@ -174,20 +174,31 @@ FILES={
 def fingerprint(doc):
     return hashlib.sha256(json.dumps(doc,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
-def publish(backup_only=False):
+def title_digest(doc):
+    title=doc['fields'].get('title',{}).get('stringValue','')
+    return hashlib.sha256(normalized(title).encode()).hexdigest()[:24]
+
+def publish(backup_only=False, verified=None):
     import tempfile
     os.umask(0o077)
-    uid,phrase=choose_journal()
+    if verified is not None:
+        uid,digest,minimum=verified
+        if not backup_only or not re.fullmatch(r'[a-zA-Z0-9_-]{1,128}',uid) or not re.fullmatch(r'[a-f0-9]{24}',digest) or not minimum.isdecimal() or int(minimum)<1:
+            raise SystemExit('Invalid backup request.')
+    else:
+        uid,phrase=choose_journal()
     expected=set()
     recognized=False
     print('Checking your selected account for the note. No journal contents will be printed.')
     for doc in records(uid):
         expected.add(fingerprint(doc))
-        recognized=recognized or matches(doc,phrase)
+        recognized=recognized or (title_digest(doc)==digest if verified is not None else matches(doc,phrase))
     if not expected:
         raise SystemExit('No cloud notes matched this sign-in. Keep your original Heartnotes tab open. Nothing was published.')
     if not recognized:
         raise SystemExit('The note was not found in this account. Check spelling or your sign-in. Nothing was published.')
+    if verified is not None and len(expected)<int(minimum):
+        raise SystemExit(f'Only {len(expected)} records found. Expected at least {minimum}. Nothing changed.')
     saved=set()
     def snapshot():
         for doc in records(uid):
@@ -197,6 +208,10 @@ def publish(backup_only=False):
     counts=archive(snapshot(), path)
     if saved!=expected:
         raise SystemExit('The journal changed while creating the backup. Nothing was published. Please try again.')
+    with zipfile.ZipFile(path) as check:
+        restored={fingerprint(json.loads(check.read(name))) for name in check.namelist() if name.endswith('/original.json')}
+        if restored!=expected or counts['notes']!=len(expected):
+            raise SystemExit('ZIP contents differ from Firebase. Keep the original journal.')
     print('Private ZIP checked:',path)
     print(json.dumps(counts,indent=2))
     if shutil.which('cloudshell'):
@@ -248,7 +263,9 @@ def deploy_design():
 
 if __name__=='__main__':
     try:
-        if sys.argv[1:]==['--backup-only']:
+        if len(sys.argv)==5 and sys.argv[1]=='--backup-verified':
+            publish(backup_only=True,verified=sys.argv[2:])
+        elif sys.argv[1:]==['--backup-only']:
             publish(backup_only=True)
         elif sys.argv[1:]==['--design-only']:
             publish_after_local_backup()
