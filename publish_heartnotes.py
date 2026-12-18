@@ -1,4 +1,7 @@
-"""Back up Google-account reflections, then publish the verified Heartnotes release only after review."""
+"""Back up your own Heartnotes reflections, then publish the verified Heartnotes release only after review."""
+import getpass
+import re
+import unicodedata
 import base64
 import datetime as dt
 import hashlib
@@ -28,14 +31,34 @@ def post(url, data):
     with urllib.request.urlopen(request,timeout=120) as response:
         return json.load(response)
 
-def records():
-    email = google('config','get-value','account')
-    if not email or '@' not in email or email.endswith('gserviceaccount.com'):
-        raise SystemExit('Use your own Google account in Cloud Shell.')
-    users = post(AUTH, {'email':[email]}).get('users',[])
-    if len(users)!=1 or users[0].get('email','').casefold()!=email.casefold():
-        raise SystemExit('No matching Heartnotes Google sign-in. Check your original sign-in method. Nothing was changed.')
-    uid = users[0]['localId']
+def normalized(text):
+    return ' '.join(unicodedata.normalize('NFC',text).casefold().split())
+
+def choose_journal():
+    print("Use the email or phone number you personally used to sign in to Heartnotes.")
+    print("Your Firebase project access is used for this read-only lookup. Input is hidden.")
+    identifier=getpass.getpass('Your Heartnotes email or phone with country code: ').strip()
+    if '@' in identifier:
+        key='email'
+        identifier=identifier.casefold()
+    else:
+        key='phoneNumber'
+        identifier=re.sub(r'[() .-]', '',identifier)
+        if not re.fullmatch(r'\+[1-9][0-9]{6,14}',identifier):
+            raise SystemExit('Enter your own Google email or phone number starting with + and a country code.')
+    users=post(AUTH,{key:[identifier]}).get('users',[])
+    if len(users)!=1 or users[0].get(key,'').casefold()!=identifier:
+        raise SystemExit('No matching Heartnotes sign-in. Nothing was published.')
+    confirm=normalized(getpass.getpass('Type at least 12 characters from a note title or text you see in Heartnotes: '))
+    if len(confirm)<12:
+        raise SystemExit('Note check needs 12 or more characters. Nothing was published.')
+    return users[0]['localId'],confirm
+
+def matches(doc,phrase):
+    return any(phrase in normalized(doc['fields'].get(field,{}).get('stringValue',''))
+               for field in ('title','reflection','text','content','body'))
+
+def records(uid):
     query = {'from':[{'collectionId':'reflections'}],
              'where':{'fieldFilter':{'field':{'fieldPath':'userId'},'op':'EQUAL','value':{'stringValue':uid}}},
              'orderBy':[{'field':{'fieldPath':'__name__'},'direction':'ASCENDING'}],'limit':20}
@@ -117,7 +140,7 @@ def archive(source, path):
             z.writestr('counts.json',json.dumps(summary,indent=2))
         if not count:
             path.unlink()
-            raise SystemExit('No cloud reflections matched this Google account. This does not check phone-only or browser data.')
+            raise SystemExit('The backup returned no records. Nothing was published.')
         with zipfile.ZipFile(path) as check:
             if check.testzip() is not None or len([k for k in check.namelist() if k.endswith('/original.json')])!=count:
                 raise ValueError('Archive verification failed')
@@ -146,26 +169,40 @@ def fingerprint(doc):
 def publish():
     import tempfile
     os.umask(0o077)
+    uid,phrase=choose_journal()
+    expected=set()
+    recognized=False
+    print('Checking your selected account for the note. No journal contents will be printed.')
+    for doc in records(uid):
+        expected.add(fingerprint(doc))
+        recognized=recognized or matches(doc,phrase)
+    if not expected:
+        raise SystemExit('No cloud notes matched this sign-in. Keep your original Heartnotes tab open. Nothing was published.')
+    if not recognized:
+        raise SystemExit('The note was not found in this account. Check spelling or your sign-in. Nothing was published.')
     saved=set()
     def snapshot():
-        for doc in records():
+        for doc in records(uid):
             saved.add(fingerprint(doc))
             yield doc
     path=Path.home()/('Heartnotes-'+dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d-%H%M%S')+'.zip')
     counts=archive(snapshot(), path)
+    if saved!=expected:
+        raise SystemExit('The journal changed while creating the backup. Nothing was published. Please try again.')
     print('Private ZIP checked:',path)
     print(json.dumps(counts,indent=2))
     if shutil.which('cloudshell'):
         subprocess.run(['cloudshell','download',str(path)],check=False)
+    print('If needed, use Cloud Shell Download with the ZIP path printed above.')
     if counts['unresolved_image_fields'] or not counts['distinct_embedded_photos']:
         raise SystemExit('Stopped before deployment. Could not verify all expected photos.')
     print('Open the downloaded ZIP. Check the notes and photos, including older entries.')
-    print('Only this Google account’s Firestore reflections and embedded photos are included.')
+    print('Only the selected Heartnotes account’s cloud reflections and embedded photos are included.')
     print('If anything is missing or only on another device or account, press Enter to stop.')
     answer=input('If everything is backed up, type PUBLISH to release to heartnotes-xyz.web.app: ')
     if answer.strip()!='PUBLISH':
         raise SystemExit('Deployment cancelled. Your private backup is still available.')
-    if saved!={fingerprint(doc) for doc in records()}:
+    if saved!={fingerprint(doc) for doc in records(uid)}:
         raise SystemExit('Journal changed during verification. Please make a fresh backup.')
     with tempfile.TemporaryDirectory() as directory:
         for name,expected in FILES.items():
