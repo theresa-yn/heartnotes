@@ -1,5 +1,5 @@
 // sw.js - Service Worker for Heartnotes
-const CACHE_NAME = "heartnotes-cache-v6"; // bumped to invalidate old caches
+const CACHE_NAME = "heartnotes-cache-v7"; // bumped to invalidate old caches
 const OFFLINE_URL = "offline.html";
 // Files to cache
 const FILES_TO_CACHE = [
@@ -8,6 +8,7 @@ const FILES_TO_CACHE = [
   "/offline.html",
   "/manifest.json",
   "/sw.js",
+  "/apple-touch-icon.png",
   "/icon-192.png",
   "/icon-512.png"
 ];
