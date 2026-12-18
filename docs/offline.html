@@ -5,7 +5,11 @@
     <title>Offline — Heartnotes</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <style>
-      body { font-family: Georgia, serif; display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; padding:24px; background:#f8f4ec; color:#382e26;}
+    :root { --journal-font: 'Courier New', Courier, monospace; }
+    html, body, button, input, textarea, select, option, dialog, pre, code { font-family:var(--journal-font); }
+    input::placeholder, textarea::placeholder { font-family:inherit; }
+
+      body { font-family:var(--journal-font); display:flex; align-items:center; justify-content:center; min-height:100vh; text-align:center; padding:24px; background:#f8f4ec; color:#382e26;}
       .card{max-width:420px;}
     </style>
   </head>
