@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="apple-touch-icon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#0f0f23">
+  <meta name="theme-color" content="#28211d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="application-name" content="Heartnotes">
   <meta name="apple-mobile-web-app-title" content="Heartnotes">
-  <meta name="msapplication-TileColor" content="#0f0f23">
+  <meta name="msapplication-TileColor" content="#28211d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-touch-fullscreen" content="yes">
   <meta name="format-detection" content="telephone=no">
@@ -23,9 +24,8 @@
     (function applyEarlyTheme() {
       try {
         var saved = localStorage.getItem('theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved || (prefersDark ? 'dark' : 'sky');
-        
+        var theme = saved || 'sky';
+
         // Store theme globally for access by other functions
         window.currentTheme = theme;
         
@@ -40,7 +40,7 @@
         
         var metaTheme = document.querySelector('meta[name="theme-color"]');
         var tileMeta = document.querySelector('meta[name="msapplication-TileColor"]');
-        var color = theme === 'sky' ? '#e0f2fe' : '#0f0f23';
+        var color = theme === 'sky' ? '#f8f4ec' : '#28211d';
         if (metaTheme) metaTheme.setAttribute('content', color);
         if (tileMeta) tileMeta.setAttribute('content', color);
         
@@ -53,18 +53,18 @@
         if (theme === 'sky') {
           setTimeout(function() {
             // Apply sky theme colors
-            document.body.style.backgroundColor = '#e0f2fe';
-            document.body.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%)';
+            document.body.style.backgroundColor = '#f8f4ec';
+            document.body.style.background = 'linear-gradient(180deg, #f8f4ec 0%, #bae6fd 50%, #7dd3fc 100%)';
             document.body.style.color = '#0c4a6e';
-            document.documentElement.style.backgroundColor = '#e0f2fe';
+            document.documentElement.style.backgroundColor = '#f8f4ec';
           }, 10);
         } else if (theme === 'dark') {
           setTimeout(function() {
             // Apply dark theme colors
-            document.body.style.backgroundColor = '#0f0f23';
-            document.body.style.background = 'linear-gradient(180deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)';
+            document.body.style.backgroundColor = '#28211d';
+            document.body.style.background = 'linear-gradient(180deg, #28211d 0%, #1a1a2e 50%, #16213e 100%)';
             document.body.style.color = '#ffffff';
-            document.documentElement.style.backgroundColor = '#0f0f23';
+            document.documentElement.style.backgroundColor = '#28211d';
           }, 10);
         }
       } catch (e) {
@@ -86,34 +86,15 @@
     };
     
     window.toggleTheme = function() {
-      var theme = localStorage.getItem('theme') || 'dark';
+      var theme = localStorage.getItem('theme') || 'sky';
       localStorage.setItem('theme', theme === 'dark' ? 'sky' : 'dark');
       location.reload();
     };
     
     window.handleSignOut = function() {
       if (confirm('Sign out?')) {
-        localStorage.removeItem('reflections');
         location.reload();
       }
-    };
-    
-    window.signInWithGoogle = function() {
-      // Smart placeholder - checks if real function is loaded
-      var currentFunc = window.signInWithGoogle;
-      // Real function will be async and much longer (>500 chars)
-      if (currentFunc && currentFunc.toString().length > 500 && currentFunc.toString().includes('async')) {
-        return currentFunc();
-      }
-      // Not ready - wait and retry
-      setTimeout(function() {
-        var func = window.signInWithGoogle;
-        if (func && func.toString().length > 500 && func.toString().includes('async')) {
-          func();
-        } else {
-          alert('Please wait 3-5 seconds for the page to fully load, then try again.');
-        }
-      }, 1000);
     };
     
     // Add placeholder functions for menu buttons
@@ -142,14 +123,19 @@
   </script>
   
   <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <style>
+    :root { --journal-font: 'Courier New', Courier, monospace; }
+    html, body, button, input, textarea, select, option, dialog, pre, code { font-family:var(--journal-font); }
+    input::placeholder, textarea::placeholder { font-family:inherit; }
+
+
     /* CSS Variables for theming */
     :root {
       /* Dark Theme (default) */
-      --bg-primary: #0f0f23;
+      --bg-primary: #28211d;
       --bg-secondary: #1a1a2e;
       --bg-tertiary: #16213e;
       --text-primary: #ffffff;
@@ -365,7 +351,7 @@
 
     /* Sky Theme */
     [data-theme="sky"] {
-      --bg-primary: #e0f2fe;
+      --bg-primary: #f8f4ec;
       --bg-secondary: #bae6fd;
       --bg-tertiary: #7dd3fc;
       --text-primary: #0c4a6e;
@@ -384,7 +370,7 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", Arial, sans-serif;
+      font-family:var(--journal-font);
       margin: 0;
       padding: 0;
       /* Solid fallback prevents white flash */
@@ -578,7 +564,7 @@
       border-radius: 25px;
       cursor: pointer;
       font-size: 0.9rem;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-family:var(--journal-font);
       font-weight: 400;
       letter-spacing: 1px;
       box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);
@@ -729,7 +715,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       margin: 10px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-family:var(--journal-font);
       background: var(--input-bg);
       color: var(--text-primary);
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -1089,7 +1075,7 @@
 
     /* Specific fix for quote text rendering */
     #quote {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", Arial, sans-serif !important;
+      font-family:var(--journal-font)!important;
       text-rendering: optimizeLegibility !important;
       -webkit-font-smoothing: antialiased !important;
       -moz-osx-font-smoothing: grayscale !important;
@@ -1130,7 +1116,7 @@
         -webkit-font-smoothing: subpixel-antialiased !important;
         -moz-osx-font-smoothing: auto !important;
         /* Mobile-specific font stack */
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", "Roboto", Arial, sans-serif !important;
+        font-family:var(--journal-font)!important;
         /* Ensure proper mobile rendering */
         -webkit-text-size-adjust: 100% !important;
         text-size-adjust: 100% !important;
@@ -1239,7 +1225,235 @@
     }
 
   </style>
-  </head>
+    <style>
+    /* Paper journal. Keep the existing sky/dark preference keys. */
+    :root {
+      --paper:#28211d; --ink:#f9efe0; --muted:#cfbdaa; --line:#52453d;
+      --wash:#352c26; --coffee:#efd5b7; --on-coffee:#34261b;
+    }
+    :root[data-theme="sky"] {
+      --paper:#f8f4ec; --ink:#382e26; --muted:#78695c; --line:#ded5c8;
+      --wash:#fffcf6; --coffee:#523c2e; --on-coffee:white;
+    }
+    html, body, body.theme-sky, body.theme-dark {
+      background:var(--paper)!important; color:var(--ink)!important;
+      font-family:var(--journal-font);
+    }
+    .stars,.star,.sun,.floating-plus,#options-menu,
+    body:has(#auth-screen:not(.hidden)) .wordmark,
+    body:has(#history-screen.hidden) .history-tool {display:none!important}
+    .header {
+      position:relative; flex:none; padding:max(12px,env(safe-area-inset-top)) 0 0;
+      background:var(--paper)!important; border:0; box-shadow:none; flex-wrap:wrap;
+      width:min(680px,calc(100% - 36px)); margin:auto; gap:4px;
+    }
+    .wordmark,.app-title {display:flex;align-items:center;gap:6px;font:bold 38px var(--journal-font);letter-spacing:-2px;margin-right:auto;color:var(--ink)!important}
+    .sheep {width:60px;height:60px;border-radius:50%;object-fit:cover}
+    [data-theme=sky] .sheep {mix-blend-mode:multiply}
+    #auth-screen .sheep {width:118px;height:118px}
+    #auth-screen .app-title {margin:8px auto}
+    .header button,#history-list button:not(.kebab-item),#paper-search button {
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      background:transparent!important;color:var(--ink)!important;border:0;
+      box-shadow:none!important;padding:0;margin:0;min-height:40px;
+      min-width:34px;cursor:pointer;font:14px var(--journal-font);
+    }
+    #theme-toggle,#sign-out-btn {margin:0!important;padding:0!important;font-size:13px!important}
+    .header svg,#history-screen svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    .theme-dark .note-tools {color-scheme:dark}
+    .notes-heading {display:flex;align-items:center;gap:14px;font:600 14px var(--journal-font);letter-spacing:.02em;color:var(--ink);margin:0 0 16px}
+    .notes-heading::after {content:"";height:1px;background:var(--line);flex:1}
+    .inspiration {display:flex;align-items:center;gap:12px;border-radius:14px;padding:16px 14px 16px 20px;background:color-mix(in srgb,var(--coffee) 7%,var(--paper));margin-bottom:22px;text-align:left}
+    .inspiration #quote {flex:1;min-width:0;color:var(--ink)!important;font:19px/1.45 var(--journal-font)!important;letter-spacing:normal!important;word-spacing:normal!important;margin:0;overflow-wrap:anywhere}
+    .inspiration .quote-author {display:block;font:13px/1.4 var(--journal-font)!important;margin-top:6px;color:var(--muted)!important}
+    .inspiration button,.note-tools button,.note-actions button {appearance:none;cursor:pointer;color:var(--ink);font:500 14px var(--journal-font);display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line);background:var(--wash);border-radius:13px;padding:7px 12px;transition:background .15s,border-color .15s}
+    .inspiration button {border-radius:50%;width:44px;flex:none;padding:0}
+    .note-tools {display:grid;grid-template-columns:1.26fr repeat(3,1fr);gap:9px;margin:12px 0 0}
+    .note-tools button {min-width:0;padding:8px 3px}
+    .note-tools svg,.inspiration svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .note-tools button:nth-child(1) svg {color:light-dark(#976014,#f5c579)}
+    .note-tools button:nth-child(2) svg {color:light-dark(#547245,#b5d2a0)}
+    .note-tools button:nth-child(3) svg {color:light-dark(#46687a,#b2d9ed)}
+    .note-tools button:nth-child(4) svg {color:light-dark(#a04e3e,#efad9d)}
+    .note-tools button:hover,.inspiration button:hover {border-color:var(--coffee);background:color-mix(in srgb,var(--coffee) 8%,var(--wash))}
+    .note-tools button:focus-visible,.inspiration button:focus-visible,.note-actions button:focus-visible {outline:2px solid var(--coffee);outline-offset:2px}
+    .note-tools button[aria-pressed=true] {color:white;background:#994634;border-color:#994634}
+    .note-tools button[aria-pressed=true] svg {color:white}
+    .note-actions {display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px}
+    .note-actions #save {color:var(--on-coffee);background:var(--coffee);border:none;border-radius:24px;min-width:120px;padding:8px 22px}
+    .note-actions #save:disabled {opacity:.45;cursor:default}
+    .note-actions [hidden] {display:none}
+    #voice-status {color:var(--muted);font:13px/1.4 var(--journal-font);margin-right:auto}
+    .editing .note-tools {grid-template-columns:repeat(3,1fr)}
+    .editing #prompt-tool {display:none}
+    @media(max-width:540px) {
+      .note-tools {gap:6px}
+      .note-tools button {flex-direction:column;gap:5px;font-size:12px;min-height:66px}
+      .note-actions #save {flex:1}
+      .note-actions #voice-status:empty {display:none}
+      .inspiration {gap:7px;padding:13px}
+      .inspiration #quote {font-size:17px!important}
+    }
+    body .content {box-sizing:border-box;flex:1 1 0;min-height:0;width:min(680px,calc(100% - 36px));margin:0 auto;padding:24px 0 110px;align-items:center}
+    #history-screen {justify-content:flex-start;align-items:stretch;text-align:left}
+    .content>* {flex-shrink:0}
+    #history-screen [hidden],#history-screen article .note-title[hidden] {display:none}
+    #history-screen .kebab-dropdown {position:absolute;top:100%;right:0;z-index:3;padding:6px;border-radius:10px;box-shadow:0 4px 18px #0002}
+    #paper-search {display:flex;align-items:center;gap:10px;margin-bottom:18px}
+    #paper-search input,#entry-screen input[type=text],#entry-screen textarea {
+      box-sizing:border-box;width:100%;max-width:none;margin:6px 0;padding:13px 14px;
+      background:var(--wash)!important;border:1px solid var(--line);border-radius:12px;
+      color:var(--ink)!important;box-shadow:none;font:16px/1.6 var(--journal-font);
+    }
+    #entry-screen textarea {resize:vertical}
+    #entry-screen ::placeholder {color:var(--muted)}
+    #entry-date {font:600 14px var(--journal-font);color:var(--muted)}
+    #quote,#reflection-question,#auth-screen p {color:var(--ink)!important;background:transparent!important;box-shadow:none;max-width:100%;padding:0;font:21px/1.5 var(--journal-font)!important}
+    #auth-screen p {font-size:17px!important;margin:8px 0}
+    .quote-author {color:var(--muted)!important}
+    #google-signin-btn {
+      background:var(--coffee)!important;color:var(--on-coffee)!important;box-shadow:none!important;min-height:42px;
+    }
+    #google-signin-btn path {fill:currentColor}
+    #save:disabled {opacity:.45}
+    #history-screen .day,#history-screen article {display:grid;grid-template-columns:100px minmax(0,1fr);align-items:start}
+    .day {font:650 15px var(--journal-font);margin:6px 0 20px}
+    .day span {display:flex;gap:14px;align-items:center;color:var(--muted);font:13px var(--journal-font)}
+    .day span:after {content:"";height:1px;background:var(--line);flex:1}
+    #history-screen article {margin:0 0 30px;overflow-wrap:anywhere}
+    article time {font:14px var(--journal-font);font-variant-numeric:tabular-nums;color:var(--muted);padding-top:4px}
+    article p {white-space:pre-wrap;user-select:text;font:16px/1.65 var(--journal-font);color:var(--ink);margin:6px 0}
+    #history-screen article .note-title {font:bold 20px var(--journal-font);text-align:left;min-height:32px;max-width:calc(100% - 40px)}
+    article .kebab-container {float:right}
+    article .kebab-dropdown {background:var(--wash);border-color:var(--line)}
+    article .kebab-item {color:var(--ink)}
+    article .images {display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:10px}
+    #history-screen .images button {flex:0 0 100%;scroll-snap-align:start}
+    #history-screen .images button:not(:only-child) {flex-basis:82%}
+    .images img {width:100%;max-height:430px;object-fit:cover;border-radius:13px}
+    #entry-screen {padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    #entry-screen textarea {height:104px;min-height:84px;margin:0}
+    #entry-screen textarea:focus {height:clamp(140px,25dvh,300px)}
+    #entry-screen #reflection-question {font:17px/1.45 var(--journal-font)!important;margin:0 0 12px}
+    #entry-screen #cancel-edit[hidden] {display:none!important}
+    #entry-screen #entry-date {margin-top:0}
+    #entry-screen:not(.editing) #entry-date {display:none}
+    #entry-screen:not(.editing) #title:placeholder-shown:not(:focus) {border:0;background:transparent!important;padding:4px 0;font-size:14px}
+    #entry-screen.editing ~ #history-list .kebab-container {display:none}
+    #history-list article p {cursor:pointer}
+    #entry-screen #save:disabled {opacity:.45}
+    @media(max-width:600px) {
+      .wordmark {font-size:28px;gap:1px}
+      .sheep {width:45px;height:45px}
+      #history-screen .day,#history-screen article {grid-template-columns:70px minmax(0,1fr)}
+      .day {font-size:13px}
+      article time {font-size:12px}
+      article p {font-size:14px}
+      .images img {max-height:340px}
+    }
+    @media(max-width:390px) {
+      .header {gap:1px}
+      .wordmark {font-size:24px}
+      .header button {min-width:30px}
+      #sign-out-btn {font-size:11px!important}
+    }
+  </style>
+  <style>
+    #auth-screen {justify-content:safe center;padding-bottom:36px}
+    #auth-screen.checking #phone-form, #auth-screen.checking #google-options,
+    #auth-screen:not(.checking) #session-check {display:none!important}
+    #auth-screen:has(#sms-code:not([hidden])) #google-options,
+    #phone-form:has(#sms-code:not([hidden])) :is(label,small,#phone-number) {display:none!important}
+    #auth-screen button {touch-action:manipulation}
+    #auth-screen input, #entry-screen :is(input,textarea) {
+      -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important
+    }
+    #auth-screen #auth-message {color:var(--ink)!important;background:var(--wash)!important;border:0!important}
+    #sms-check {display:flex;justify-content:center}
+    #sms-check:not(:empty) {margin-bottom:10px}
+    #sms-resend {display:block;margin:10px auto;color:var(--ink);background:none;border:none;text-decoration:underline;min-height:40px}
+    #sms-code {text-align:center;letter-spacing:.18em}
+    #sms-code::placeholder {letter-spacing:normal}
+    #phone-form {width:min(325px,100%);margin:18px auto;font-size:14px}
+    #phone-form input {box-sizing:border-box;width:100%;padding:12px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--wash);color:var(--ink);font-size:16px}
+    #phone-form [hidden] {display:none!important}
+    #sms-submit {background:var(--coffee);color:var(--on-coffee);box-shadow:none}
+    #sms-reset {display:block;margin:10px auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
+    #journal-status:not(:empty) {padding:10px 12px;background:var(--wash);color:var(--muted);font:14px var(--journal-font);border-radius:12px}
+    #sms-status {margin:10px 0;color:var(--ink);font:14px/1.45 var(--journal-font)}
+    #number-help {display:block;margin:0 auto 12px}
+    #phone-form #sms-submit {min-width:160px;min-height:44px}
+    #history-list .emptyJournal {color:var(--ink);background:var(--wash);padding:18px;border-radius:16px;font:15px/1.6 var(--journal-font)}
+    #history-list .emptyJournal button:not(.kebab-item) {display:flex;margin-top:6px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+    #history-screen {overflow-x:hidden}
+    #phone-form small {display:block;color:var(--muted);line-height:1.5}
+  </style>
+<style>body,body.theme-sky,body.theme-dark{background:radial-gradient(ellipse 68% 420px at 85% 0,#f2ab802e,transparent 95%),var(--paper)!important;background-attachment:fixed!important}
+body .header{background:transparent!important}
+main{padding-top:18px}
+.landscape{position:relative;padding:12px 0 4px;isolation:isolate}
+.landscape .notes-heading{display:block;font:500 26px/1.25 var(--journal-font);color:var(--ink);letter-spacing:-.04em;margin:0 0 3px}
+.landscape .notes-heading:after{display:none}
+.landscape svg.town,#history-screen svg.town{position:absolute;right:0;bottom:6px;width:min(61%,310px);height:auto;stroke-width:1.35;color:var(--ink);opacity:.8;z-index:-1}
+#shelfOpen,#ribbon button,#album button{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;color:var(--ink);box-shadow:none;padding:0;margin:0;font:14px var(--journal-font);cursor:pointer;min-height:0;letter-spacing:normal}
+#shelfOpen{height:36px;color:var(--muted);font-size:13px}
+#shelfOpen svg{width:19px}
+#ribbon{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0 18px;border-top:1px solid var(--line)}
+#ribbon button{width:min(10%,40px);aspect-ratio:1;border-radius:50%;position:relative;font-size:13px}
+#ribbon button:first-child{width:16%;justify-content:start;aspect-ratio:auto;height:36px;font-weight:600}
+#ribbon .hasNote:after{content:"";position:absolute;bottom:3%;background:#c0774b;width:4px;height:4px;border-radius:50%}
+#ribbon .ring,#album .ring{outline:1.6px dashed var(--ink);outline-offset:1px}
+#ribbon button:hover,#album button:hover,#shelfOpen:hover{background-color:#c7885721}
+#ribbon .resetAlbum{width:100%;aspect-ratio:auto;margin-top:14px;min-height:34px;border-radius:20px;background:#c7885721}
+body .inspiration{position:relative;background:color-mix(in srgb,#d89a68 12%,var(--paper));border-radius:4px 9px 6px 4px;box-shadow:1px 4px 10px #5937120c;margin:6px 3px 22px;padding:18px 14px;transform:rotate(-.55deg)}
+.inspiration:before{content:"";position:absolute;left:9%;top:-7px;width:60px;height:15px;background:#d7bd8c66;transform:rotate(-5deg)}
+body .inspiration #quote{font:16px/1.45 var(--journal-font)!important}
+body .inspiration .quote-author{font-size:12px!important}
+#entry-screen #reflection-question,#editor #reflection-question{font:500 16px/1.45 var(--journal-font)!important}
+#entry-screen textarea,#editor textarea{border-radius:18px;background:var(--wash)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent);padding:15px}
+body .note-tools button:not([aria-pressed=true]){border-radius:16px;background:color-mix(in srgb,var(--wash) 60%,transparent);border:1px solid var(--line);font-weight:450}
+body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
+#history-screen article .images button:not(:only-child){flex:0 0 calc(50% - 4px)}
+#history-screen article .images button:not(:only-child) img{aspect-ratio:4/5}
+#history-screen article .images:has(:nth-child(3)) button{flex:0 0 32%}
+#history-screen article .note-title,.noteTitle{font:600 18px/1.4 var(--journal-font)}
+#album{box-sizing:border-box;margin:auto;width:min(94%,480px);max-height:85dvh;overflow:auto;padding:18px;border-radius:26px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 65px #28140230}
+#album::backdrop{background:#24190f66;backdrop-filter:blur(4px)}
+.albumBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#albumTitle{font:24px var(--journal-font);margin:0;color:inherit}
+#album .albumBar button{min-width:40px;min-height:40px;font-size:24px;border-radius:22px;background:var(--wash)}
+#album .albumBar button:nth-child(2):not(:last-child){font-size:16px;background:none}
+.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.dates small{color:var(--muted);margin:6px 0}
+#album .dates button{position:relative;aspect-ratio:1;border-radius:22%;font-size:13px;overflow:hidden;width:100%}
+#album .dates .written{background:var(--line)}
+#album .written span{position:absolute;right:0;bottom:0;font:10px var(--journal-font);color:white;background:#22190dcc;border-radius:5px;padding:1px 3px}
+.written i{font:22px var(--journal-font);transform:translateY(-3px)}
+#album .todayLink{margin-top:15px;min-height:36px;padding:0 12px;border-radius:15px}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:26px 0;padding-top:10px}
+#album .books button{position:relative;flex-direction:column;gap:20px;width:100%;border-radius:12px}
+.books button:before{content:"";position:absolute;bottom:24px;width:101%;height:10px;background:linear-gradient(#efdbb5 36%,#d9bb89 40%);box-shadow:0 6px 9px #75421d18}
+.books button div{position:relative;width:73%;aspect-ratio:3/4;overflow:hidden;border-radius:3px 7px 7px 3px;box-shadow:1px 3px 6px #21150030;background:repeating-linear-gradient(#efc7af 0 19px,#dbad91 20px)}
+.books button:nth-child(even) div{background:repeating-linear-gradient(#b9c6b1 0 19px,#98ac8c 20px)}
+.books button div:after{content:"";position:absolute;inset:0;box-shadow:inset 5px 0 0 #40260720,inset 7px 0 1px #fff3}
+.books span:not(.tile){position:absolute;top:23%;left:10%;width:80%;box-sizing:border-box;padding:6px 2px;font:13px/1.25 var(--journal-font);background:#fffbef;color:#382e26;transform:rotate(-4deg);box-shadow:1px 2px 4px #35250e33;border-radius:3px}
+#album .tile{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:480px){body .inspiration #quote{font-size:14px!important}.landscape .notes-heading{font-size:23px}.landscape svg.town,#history-screen svg.town{bottom:11px}.dates{gap:4px}#album{padding:14px}#album .dates button{font-size:12px}}
+
+    .wordmark, .app-title, header strong { letter-spacing:-.055em; text-shadow:none; }
+    #auth-screen .app-title { font-size:clamp(30px,9vw,38px); line-height:1.2; }
+    #auth-screen p { text-wrap:balance; }
+    #phone-form small { line-height:1.5; }
+    #sign-out-btn { letter-spacing:normal; white-space:nowrap; }
+    @media(max-width:540px) {
+      .wordmark, header strong {font-size:clamp(20px,6.2vw,28px)}
+      .note-tools button {letter-spacing:normal;line-height:1.25}
+    }
+    @media(max-width:360px) {
+      .header .sheep {width:36px;height:36px}
+      .note-tools button {font-size:11px}
+    }
+</style></head>
   <body>
     <!-- Elegant Modal System -->
     <div id="modal-overlay" class="modal-overlay">
@@ -1300,24 +1514,29 @@
   </div>
   
   <div class="header">
+    <div class="wordmark"><img class="sheep" src="apple-touch-icon.png" alt="">heartnotes</div>
+    <button class="history-tool" aria-label="Choose date" onclick="album.calendar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg></button>
+    <button class="history-tool" aria-label="Search notes" onclick="paperFilter('search')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></button>
     <div>
-      <button id="theme-toggle" class="button" onclick="window.toggleTheme()" style="margin-right: 10px; padding: 8px 12px; font-size: 0.8rem;">☀️</button>
+      <button id="theme-toggle" aria-label="Change theme" class="button" onclick="window.toggleTheme()" style="margin-right: 10px; padding: 8px 12px; font-size: 0.8rem;">☀️</button>
       <!-- Authentication removed - automatic sync without signup -->
     </div>
     <div>
       <button id="sign-out-btn" class="button" onclick="window.handleSignOut()" style="background: var(--accent-secondary); padding: 8px 12px; font-size: 0.8rem; display: none;">Sign Out</button>
     </div>
+
   </div>
-  
 
   <!-- Authentication Screen -->
-  <div id="auth-screen" class="content screen-transition">
-    <h2 class="app-title">Heartnotes</h2>
+  <div id="auth-screen" class="content screen-transition checking">
+    <img class="sheep" src="apple-touch-icon.png" alt="">
+    <h2 class="app-title">heartnotes</h2>
+    <p>A quiet place for prayer, gratitude, and daily reflection.</p>
     
-    <!-- Firebase Auth Options -->
-    <div style="text-align: center; margin-top: 30px;">
+    <p id="session-check" role="status">Checking your sign-in…</p>
+    <div id="google-options" style="text-align: center; margin-top: 30px;">
       <!-- Google Sign In Button -->
-      <button class="button firebase-google-btn" id="google-signin-btn" onclick="window.signInWithGoogle()" style="background: #4285f4; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; padding: 10px 20px; margin: 0 auto; border-radius: 20px; font-weight: 500; box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3); transition: all 0.2s ease;">
+      <button class="button firebase-google-btn" id="google-signin-btn" style="background: #4285f4; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; padding: 10px 20px; margin: 0 auto; border-radius: 20px; font-weight: 500; box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3); transition: all 0.2s ease;">
         <svg width="18" height="18" viewBox="0 0 24 24">
           <path fill="white" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="white" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -1327,59 +1546,84 @@
         Continue with Google
       </button>
       
-      <p style="font-size: 0.9rem; color: var(--text-muted); margin: 20px 0;">One-click sign-in with your Google account</p>
-      
-      
     </div>
-    
-    <div id="auth-message" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
+    <form id="phone-form">
+      <label for="phone-number">or sign in by phone</label>
+      <input id="phone-number" type="tel" autocomplete="tel" aria-describedby="number-help" placeholder="(555) 123-4567" required>
+      <small id="number-help">Enter 10 digits for US mobile numbers. SMS availability depends on region.</small>
+      <input id="sms-code" enterkeyhint="done" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
+      <div id="sms-check"></div>
+      <button id="sms-submit" class="button" type="submit">Send code</button>
+      <button id="sms-reset" type="button" hidden>Change number</button>
+      <button id="sms-resend" type="button" hidden>Resend code</button>
+      <div id="sms-status" role="status"></div>
+      <small>By requesting a code, you agree to receive a verification text and share your number with Google for abuse prevention. SMS rates may apply.</small>
+    </form>
+    <div id="auth-message" role="status" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
   </div>
 
-  <!-- Main Screen -->
-  <div id="main-screen" class="content hidden screen-transition">
-    <button id="back-to-inspire-btn" class="button" onclick="goBackToInspire()" style="display: none; margin-bottom: 20px;">← Back to Inspire Me</button>
+  <div hidden>
     <div id="welcome-message" class="prompt" style="display: none; margin-bottom: 20px;"></div>
     <div id="quota-status" class="prompt" style="display: none; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);"></div>
-    <div id="quote" class="prompt" style="word-wrap: break-word; overflow-wrap: break-word; hyphens: none; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: 'kern' 1; letter-spacing: 0.02em; line-height: 1.4;">Loading inspiration...</div>
-    <button class="button" onclick="newQuote()">Inspire Me</button>
-          <h2 class="app-title">Heartnotes</h2>
-      <p>Tap the plus button to start your journey</p>
   </div>
   <!-- Authentication screens removed - no signup/login required -->
-  <!-- Entry Screen -->
-  <div id="entry-screen" class="content hidden">
+  <!-- Image Modal -->
+  <div id="image-modal" class="image-modal">
+    <span class="modal-close" onclick="closeImageModal()">&times;</span>
+    <img id="modal-image" class="modal-content" onclick="closeImageModal()">
+    <div class="modal-info" id="modal-info">Click anywhere to close</div>
+  </div>
+
+  <!-- History Screen -->
+  <div id="history-screen" class="content hidden">
+    <div id="journal-status" role="status" aria-live="polite"></div>
+    <div class="landscape">
+<h1 class="notes-heading">All notes</h1>
+<button id="shelfOpen" onclick="album.shelf()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v16H3zM3 8h5M3 16h5M10 5l5-1 5 15-5 1zM12 9l4-1m-1 9 4-1"/></svg>Notebooks</button>
+<svg class="town" viewBox="0 0 330 110" aria-hidden="true">
+<circle cx="205" cy="48" r="27" fill="#eaa076" stroke="none" opacity=".46"/>
+<path d="M2 103Q63 68 123 92T251 89Q292 77 328 91M62 92q78-54 171-17t94 24M32 39q-12-9 8-9 4-20 20-9 11-5 14 7 23 6 4 8zM254 26q-14-6 4-7 9-17 20-2 13-3 13 6zM132 24q7-4 11 2 1-7 10-7m18 13q5-3 8 1 2-5 7-5"/>
+<g fill="var(--paper)">
+<path d="M84 79Q53 72 71 56q-5-14 8-16 13-26 20 2 16 4 8 18 12 16-16 19M271 83q-24-3-10-22-6-12 6-16 10-24 17 4 16 3 7 18 12 14-12 17"/>
+<path d="M119 96l1-28 26-26 28 28-1 27zM174 71l-29-29 49 3 25 27zM174 71l44 1-1 24-44 1zM190 49V34l10 1-1 20z"/>
+<path d="M137 96V81q6-12 13 0l1 15M141 61h9v9h-9zM184 79h9v9h-9zM201 79h9v9h-9zM110 75l35-37 33 32-4 4-29-29-32 35z"/>
+<path d="M94 96q-5-8 7-7 6-12 13 0 9-2 10 7M210 99q-2-13 9-12 8-18 15-5 14-2 12 12"/>
+</g><path d="M86 56l4 40m-12-34 9 8 11-14m176 4 5 35m-13-27 10 7 9-14M69 96q90 6 166 1t92 4M45 96l-2-6m6 6 3-8m249 7 3-6m-7 5-1-7"/>
+</svg></div>
+<div id="ribbon"></div>
+<dialog id="album" aria-labelledby="albumTitle"></dialog>
+
+    <div class="inspiration">
+      <blockquote id="quote" aria-live="polite"></blockquote>
+      <button type="button" onclick="newQuote()" aria-label="Another message" title="Another message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button>
+    </div>
+    <div id="paper-search" hidden>
+      <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
+      <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
+    </div>
+  <!-- Inline note composer -->
+  <div id="entry-screen" class="hidden">
     <h2 id="entry-date"></h2>
-    <div id="reflection-question" class="prompt">What moment today felt like a gift from the universe?</div>
-    <input type="text" id="title" placeholder="Title">
-    <textarea id="reflection" placeholder="Speak or type your reflections..."></textarea>
+    <div id="reflection-question" aria-live="polite" class="prompt">What moment today felt like a gift from the universe?</div>
+    <input type="text" id="title" aria-label="Note title" placeholder="Title (optional)">
+    <textarea id="reflection" aria-label="Note text" placeholder="Write a note…"></textarea>
     <div>
-      <div class="photo-toolbar" style="display: flex; gap: 8px; margin: 15px 0; padding: 12px; background: transparent; justify-content: center; align-items: center;">
-        <button type="button" class="toolbar-button" onclick="newQuestion()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          New
-        </button>
-        <label for="image-input" class="toolbar-button" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Photos
-      </label>
-        <label for="camera-input" class="toolbar-button" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Camera
-        </label>
-        <button type="button" class="toolbar-button" onclick="startVoiceRecognition()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Voice
-        </button>
-        <button type="button" class="toolbar-button" id="save" onclick="saveReflection()" disabled style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: not-allowed; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Save
-        </button>
-        <button type="button" class="toolbar-button" onclick="goBack()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Back
-        </button>
+      <div class="note-tools" role="group" aria-label="Writing tools">
+        <button type="button" id="prompt-tool" onclick="newQuestion()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c0 6-2 8-8 8 6 0 8 2 8 9 0-7 2-9 8-9-6 0-8-2-8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg><span>New prompt</span></button>
+        <button type="button" id="photos-tool" onclick="document.getElementById('image-input').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-5 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span>Photos</span></button>
+        <button type="button" id="camera-tool" onclick="document.getElementById('camera-input').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Camera</span></button>
+        <button type="button" id="voice-tool" aria-pressed="false" onclick="startVoiceRecognition()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"/></svg><span>Voice</span></button>
+      </div>
+      <div class="note-actions">
+        <span role="status" id="voice-status"></span>
+        <button type="button" id="cancel-edit" hidden onclick="cancelNoteEdit()">Cancel edit</button>
+        <button type="button" id="save" onclick="saveReflection()" disabled>Save</button>
       </div>
       <input type="file" 
              accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,image/heic,image/heif" 
              id="image-input" 
              multiple
              style="display: none;"
-             webkitdirectory="false"
-             directory="false"
              x-moz-errormessage=""
              data-capture="none"
              data-testid="photos-input">
@@ -1387,10 +1631,7 @@
              accept="image/*" 
              id="camera-input" 
              capture="environment" 
-             multiple="false"
-             style="display: none;"
-             webkitdirectory="false"
-             directory="false">
+             style="display: none;">
       <div id="image-preview-container" style="display: none;">
         <div id="image-loading" style="display: none; text-align: center; padding: 20px; color: var(--text-muted);">
           📸 Loading image...
@@ -1401,97 +1642,101 @@
     </div>
   </div>
 
-  <!-- Image Modal -->
-  <div id="image-modal" class="image-modal">
-    <span class="modal-close" onclick="closeImageModal()">&times;</span>
-    <img id="modal-image" class="modal-content" onclick="closeImageModal()">
-    <div class="modal-info" id="modal-info">Click anywhere to close</div>
-  </div>
-
-  <!-- History Screen -->
-  <div id="history-screen" class="content hidden">
-    <h2>Past Reflections</h2>
     <div id="history-list"></div>
-    <div class="button-group">
-      <button class="button" onclick="goBack()">Back</button>
-    </div>
   </div>
-  <div class="floating-plus" onclick="window.toggleOptionsMenu()">+</div>
   <div id="options-menu" class="options-menu">
-          <button id="start-journaling-btn" onclick="window.showEntryScreen()" style="display: none;">Start Journaling</button>
+          <button id="start-journaling-btn" onclick="window.showEntryScreen()" style="display: none;">Write a note</button>
           <button id="past-reflections-btn" onclick="window.showHistory()" style="display: none;">Past Reflections</button>
           <button id="home-btn" onclick="window.goToHome()" style="display: none;">Home</button>
   </div>
   <script>
-    // CRITICAL: Define ALL button functions FIRST before anything else
-    // This ensures they're available immediately when onclick handlers fire
-    // Use immediate execution - no IIFE needed, just assign directly
-    window.toggleOptionsMenu = function() {
-      try {
-        var menu = document.getElementById('options-menu');
-        if (menu) {
-          var currentDisplay = window.getComputedStyle(menu).display;
-          menu.style.display = (currentDisplay === 'none' || currentDisplay === '') ? 'block' : 'none';
-        } else {
-          alert('Menu not found');
-        }
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('toggleOptionsMenu error:', e);
-      }
-    };
-    
-    window.toggleTheme = function() {
-      try {
-        var currentTheme = localStorage.getItem('theme') || 'dark';
-        var newTheme = currentTheme === 'dark' ? 'sky' : 'dark';
-        localStorage.setItem('theme', newTheme);
-        location.reload();
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('toggleTheme error:', e);
-      }
-    };
-    
-    window.handleSignOut = function() {
-      try {
-        if (confirm('Sign out?')) {
-          localStorage.removeItem('reflections');
-          location.reload();
-        }
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('handleSignOut error:', e);
-      }
-    };
-    
-    window.signInWithGoogle = function() {
-      try {
-        alert('Sign in is loading. Please wait...');
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('signInWithGoogle error:', e);
-      }
-    };
-    
-    // Verify functions are assigned (silent check)
-    if (typeof window.toggleOptionsMenu !== 'function' || 
-        typeof window.toggleTheme !== 'function' || 
-        typeof window.handleSignOut !== 'function' || 
-        typeof window.signInWithGoogle !== 'function') {
-      console.error('❌ CRITICAL: Some functions failed to load!');
-    } else {
-      console.log('✅ All button functions loaded successfully');
-    }
-    
-    // Test that functions work immediately
-    if (typeof window.toggleOptionsMenu !== 'function') {
-      console.error('❌ CRITICAL: toggleOptionsMenu not assigned!');
-    }
-    if (typeof window.toggleTheme !== 'function') {
-      console.error('❌ CRITICAL: toggleTheme not assigned!');
-    }
-    
+    const album = (() => {
+ const el=id=>document.getElementById(id), dialog=el('album'), strip=el('ribbon');
+ let rows=[], selected='';
+ const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
+ const asDate=k=>new Date(k.slice(0,7)+'-01T12:00:00');
+ const label=d=>d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ function add(parent,tag,text,action,aria){
+   const b=document.createElement(tag);
+   b.textContent=text;
+   if(action){b.type='button';b.onclick=action}
+   if(aria)b.setAttribute('aria-label',aria);
+   parent.append(b);return b;
+ }
+ const btn=(p,...args)=>add(p,'button',...args);
+ function choose(k){
+   selected=k;
+   if(dialog.open)dialog.close();
+   paperFilter();
+   document.querySelector('#history-list, #feed')?.scrollIntoView?.({block:'start'});
+ }
+ function header(title){
+   dialog.replaceChildren();
+   const bar=add(dialog,'div','');bar.className='albumBar';
+   add(bar,'h2',title).id='albumTitle';
+   btn(bar,'×',()=>dialog.close(),'Close');
+   if(!dialog.open)dialog.showModal();
+   return bar;
+ }
+ function tile(b,r){
+   if(r?.thumb){const pic=r.thumb();pic.className+=' tile';b.prepend(pic)}
+ }
+ function calendar(d=asDate(selected||key(new Date()))){
+   header('Revisit');
+   const bar=add(dialog,'div','');bar.className='albumBar';
+   const move=n=>calendar(new Date(d.getFullYear(),d.getMonth()+n,1));
+   btn(bar,'‹',()=>move(-1),'Previous month');
+   btn(bar,label(d),()=>choose(key(d).slice(0,7)),'Show notes for '+label(d));
+   btn(bar,'›',()=>move(1),'Next month');
+   const grid=add(dialog,'div','');grid.className='dates';
+   for(const t of 'SMTWTFS')add(grid,'small',t);
+   const map=new Map();
+   for(const r of rows)if(!map.has(r.k)||!map.get(r.k).thumb)map.set(r.k,r);
+   const first=asDate(key(d));
+   for(let i=0;i<first.getDay();i++)add(grid,'span','');
+   for(let a=first;a.getMonth()===d.getMonth();a.setDate(a.getDate()+1)){
+     const k=key(a), r=map.get(k);
+     const b=btn(grid,'',()=>choose(k),a.toDateString()+(r?' with notes':''));
+     if(r){b.className='written';tile(b,r);if(!r.thumb)add(b,'i','≡')}
+     add(b,'span',a.getDate());
+     if(k===(selected||key(new Date())))b.classList.add('ring');
+   }
+   btn(dialog,'Today',()=>calendar(new Date())).className='todayLink';
+ }
+ function shelf(){
+   header('Notebooks');
+   const months=new Map();
+   for(const row of rows){
+     if(!row.k)continue;
+     const k=row.k.slice(0,7);
+     if(!months.has(k))months.set(k,[]);
+     months.get(k).push(row);
+   }
+   if(!months.size)add(dialog,'p','Your first dated note will start a monthly notebook.');
+   const grid=add(dialog,'div','');grid.className='books';
+   for(const k of [...months.keys()].sort().reverse()){
+     const group=months.get(k), b=btn(grid,'',()=>choose(k));
+     const cover=add(b,'div','');tile(cover,group.find(r=>r.thumb));
+     add(cover,'span',label(asDate(k)));add(b,'small',group.length+(group.length===1?' note':' notes'));
+   }
+ }
+ function update(all){
+   rows=all;strip.replaceChildren();
+   const d=selected.length===7?new Date(selected+'-07T12:00:00'):selected?new Date(selected+'T12:00:00'):new Date();
+   btn(strip,d.toLocaleDateString('en-US',{month:'short'})+' ⌄',()=>calendar(d),'Open photo calendar');
+   const days=new Set(rows.map(r=>r.k));
+   for(let i=6;i>=0;i--){
+     const a=new Date(d);a.setDate(a.getDate()-i);const k=key(a);
+     const b=btn(strip,a.getDate(),()=>choose(k===selected?'':k),a.toDateString());
+     if(k===(selected||key(new Date())))b.className='ring';
+     if(days.has(k))b.classList.add('hasNote');
+   }
+   if(selected)btn(strip,(selected.length===7?label(d):d.toDateString())+'  ×',()=>choose(''),'Show all notes').className='resetAlbum';
+ }
+ function reset(){rows=[];selected='';if(dialog.open)dialog.close();dialog.replaceChildren();strip.replaceChildren()}
+ return {update,calendar,shelf,reset,match:k=>!selected||k.startsWith(selected),clear:()=>{selected=''}};
+})();
+
     // Firebase configuration
     const firebaseConfig = {
       apiKey: "AIzaSyCBKWKwZq8XqECABmuPn5vZ3D8O3hz8Ts0",
@@ -1504,10 +1749,152 @@
     };
 
     // Initialize Firebase
-    let firebase;
+    // Firebase compat exposes window.firebase after the deferred scripts run.
     let auth;
     let db;
     
+    // Keep both sign-in methods on the same Firebase auth observer.
+    function setupPhoneSignIn() {
+      const byId = id => document.getElementById(id);
+      const form = byId('phone-form');
+      const phone = byId('phone-number');
+      const code = byId('sms-code');
+      const submit = byId('sms-submit');
+      const reset = byId('sms-reset');
+      const status = byId('sms-status');
+      const google = byId('google-signin-btn');
+      const resend = byId('sms-resend');
+      let manualCheck = false;
+      let autoCheck = true;
+      let nextSend = 0;
+      resend.onclick = () => {
+        if (!pending || submit.disabled) return;
+        if (Date.now() < nextSend) {
+          status.textContent = 'Wait ' + Math.ceil((nextSend-Date.now())/1000) + ' seconds before requesting another code.';
+          return;
+        }
+        restart();
+        form.requestSubmit();
+      };
+      code.oninput = () => {
+        if (!pending || submit.disabled) return;
+        code.value = code.value.replace(/[^0-9]/g, '');
+        if (autoCheck && code.value.length === 6) form.requestSubmit?.();
+      };
+      const clearOldStatus = () => {
+        const message = byId('auth-message');
+        if (message) message.style.display = 'none';
+      };
+      phone.onfocus = clearOldStatus;
+      phone.oninput = () => { clearOldStatus(); status.textContent = ''; };
+      let pending = null;
+      let verifier = null;
+
+      function restart() {
+        pending = null;
+        phone.readOnly = false;
+        code.value = '';
+        code.hidden = reset.hidden = resend.hidden = true;
+        code.required = false;
+        submit.textContent = 'Send code';
+        status.textContent = '';
+      }
+      reset.onclick = () => { restart(); phone.focus(); };
+      form.onsubmit = async event => {
+        event.preventDefault();
+        if (submit.disabled || google.disabled) return;
+        clearOldStatus();
+        let number = phone.value.replace(/[()\s.-]/g, '');
+        if (/^[2-9]\d{9}$/.test(number)) number = '+1' + number;
+        else if (/^1[2-9]\d{9}$/.test(number)) number = '+' + number;
+        if (!auth) {
+          status.textContent = 'Sign-in is loading. Please try again in a moment.';
+          return;
+        }
+        if (!pending && (!/^\+[1-9]\d{6,14}$/.test(number) || (number.startsWith('+1') && !/^\+1[2-9]\d{9}$/.test(number)))) {
+          phone.focus();
+          status.textContent = 'Enter 10 digits for the US or include + and your country code.';
+          return;
+        }
+        if (!pending && Date.now() < nextSend) {
+          status.textContent = 'Please wait ' + Math.ceil((nextSend-Date.now())/1000) + ' seconds before sending another code.';
+          return;
+        }
+        google.disabled = submit.disabled = reset.disabled = phone.readOnly = code.readOnly = true;
+        submit.textContent = pending ? 'Checking…' : 'Sending…';
+        try {
+          if (pending) {
+            status.textContent = 'Checking code…';
+            const credential = await pending.confirm(code.value.trim());
+            if (credential?.user) openJournal(credential.user);
+            restart();
+            phone.value = '';
+          } else {
+            phone.value = number;
+            status.textContent = manualCheck ? 'Complete the check below to send a code.' : 'Checking this browser…';
+            // A cleared invisible widget can leave its container registered.
+            // Give every attempt a new host, including retries after a timeout.
+            const host = document.createElement('div');
+            byId('sms-check').replaceChildren(host);
+            verifier = new firebase.auth.RecaptchaVerifier(host, {size:manualCheck ? 'compact' : 'invisible'});
+            let timer;
+            try {
+              // Resolve the challenge before requesting an SMS. A late result
+              // after the timeout cannot start a second send.
+              await Promise.race([verifier.verify(), new Promise((_,reject) => {
+                timer = setTimeout(() => reject({code:'auth/check-timeout'}), manualCheck ? 120000 : 45000);
+              })]);
+            } finally { clearTimeout(timer); }
+            status.textContent = 'Requesting a code…';
+            pending = await auth.signInWithPhoneNumber(number, verifier);
+            manualCheck = false;
+            autoCheck = true;
+            nextSend = Date.now() + 30000;
+            code.hidden = reset.hidden = resend.hidden = false;
+            code.required = true;
+            submit.textContent = 'Verify code';
+            status.textContent = 'Enter the six-digit code sent to •••• ' + number.slice(-4) + '.';
+            code.readOnly = false;
+            code.focus();
+          }
+        } catch (error) {
+          const reason = error?.code || '';
+          if (pending) autoCheck = false;
+          if (['auth/code-expired','auth/session-expired','auth/invalid-verification-id'].includes(reason)) {
+            restart();
+            status.textContent = 'That code expired. Request a new one.';
+          } else if (reason === 'auth/too-many-requests') {
+            status.textContent = 'Firebase temporarily blocked repeated attempts. Wait before trying again.';
+          } else if (reason === 'auth/quota-exceeded') {
+            status.textContent = 'Heartnotes has reached its SMS limit. Try again later.';
+          } else if (reason === 'auth/invalid-verification-code') {
+            status.textContent = 'That code did not match. Enter the newest code and tap Verify code.';
+          } else if (reason === 'auth/network-request-failed') {
+            status.textContent = 'Connection interrupted. Check your internet and try again.';
+          } else if (!pending && ['auth/captcha-check-failed','auth/invalid-app-credential','auth/missing-app-credential',
+                      'auth/check-timeout','auth/internal-error','auth/argument-error'].includes(reason)) {
+            manualCheck = true;
+            status.textContent = 'Browser check failed. Tap Send code and complete the visible check.';
+          } else {
+            status.textContent = pending ? 'Could not verify. Check the latest code and tap Verify code.' :
+              'Could not request a text. Check your US mobile number and connection.';
+          }
+          if (/^auth\/[a-z-]+$/.test(reason)) status.textContent += ' (' + reason + ')';
+        } finally {
+          google.disabled = submit.disabled = reset.disabled = code.readOnly = false;
+          submit.textContent = pending ? 'Verify code' : 'Send code';
+          if (pending && code.value) { code.focus(); code.select?.(); }
+          phone.readOnly = !!pending;
+          if (verifier) {
+            try { verifier.clear(); } catch { /* The widget may already be gone. */ }
+            verifier = null;
+            byId('sms-check').replaceChildren();
+          }
+        }
+      };
+    }
+    setupPhoneSignIn();
+
     function initializeFirebase() {
       try {
         // Check if Firebase is available
@@ -1517,7 +1904,7 @@
         }
         
         // Initialize Firebase
-        firebase = window.firebase;
+        const firebase = window.firebase;
         
         // Check if already initialized
         if (firebase.apps.length === 0) {
@@ -2066,7 +2453,7 @@
     // Quote rendering helpers
     function formatQuote(q) {
       // Split by common separators before author name (–, —, -) and also last period + space pattern if no dash
-      const dashMatch = q.match(/^(.*?)[\s\u2013\u2014-]+\s([^\-\u2013\u2014].*)$/);
+      const dashMatch = q.match(/^(.*)\s+[–—-]\s+(.+)$/);
       if (dashMatch) return { text: dashMatch[1].trim(), author: dashMatch[2].trim() };
       // Fallback: try last sentence boundary " . Name"
       const periodMatch = q.match(/^(.*?)(?:\.|\!|\?)\s+([^\.\!\?]{2,})$/);
@@ -2116,29 +2503,15 @@
     }
 
     function newQuestion() {
-      document.getElementById('reflection-question').textContent = getRandomQuestion();
+      const prompt = document.getElementById('reflection-question');
+      const choices = journalQuestions.filter(text => text !== prompt.textContent);
+      prompt.textContent = choices[Math.floor(Math.random() * choices.length)] || journalQuestions[0];
     }
 
     function updateDateTime() {
       const now = new Date();
       
-      // Format date for header - minimalist format
-      const dateOptions = {
-        month: 'short', 
-        day: 'numeric'
-      };
-      const formattedDate = now.toLocaleDateString('en-US', dateOptions);
-      document.getElementById('current-date').textContent = formattedDate;
-      
-      // Format time for header - clean format
-      const timeOptions = { 
-        hour: '2-digit', 
-        minute: '2-digit', 
-        hour12: true 
-      };
-      const formattedTime = now.toLocaleTimeString('en-US', timeOptions);
-      document.getElementById('current-time').textContent = formattedTime;
-      
+      if (editingIndex !== null) return;
       // Format date and time for entry screen
       const entryDateElement = document.getElementById('entry-date');
       if (entryDateElement) {
@@ -2174,11 +2547,14 @@
 
     // Show auth screen
     function showAuthScreen() {
+      document.getElementById('auth-screen').classList.remove('checking');
+      album.reset();
+      document.getElementById('auth-message').style.display = 'none';
       document.getElementById('auth-screen').classList.remove('hidden');
-      document.getElementById('main-screen').classList.add('hidden');
       document.getElementById('entry-screen').classList.add('hidden');
       document.getElementById('history-screen').classList.add('hidden');
-      
+      if (recognition) recognition.abort();
+      document.getElementById("entry-screen").scrollTop = 0;
       // Hide sign out button in header
       document.getElementById('sign-out-btn').style.display = 'none';
       
@@ -2187,15 +2563,16 @@
       document.getElementById('past-reflections-btn').style.display = 'none';
       document.getElementById('home-btn').style.display = 'none';
       
-      showLoginForm();
+      document.getElementById('history-list').replaceChildren();
+      album.clear(); document.getElementById('paper-query').value = '';
+      document.getElementById('paper-search').hidden = true;
     }
 
     function showMainScreen() {
       document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('main-screen').classList.remove('hidden');
+      document.getElementById('history-screen').classList.remove('hidden');
       document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
-      
+
       // Show sign out button in header
       document.getElementById('sign-out-btn').style.display = 'block';
       
@@ -2285,7 +2662,7 @@
       to.classList.remove('hidden');
       
       // Show/hide sign out button based on screen
-      if (toScreen === 'main-screen') {
+      if (toScreen === 'history-screen') {
         document.getElementById('sign-out-btn').style.display = 'block';
       } else if (toScreen === 'auth-screen') {
         document.getElementById('sign-out-btn').style.display = 'none';
@@ -2303,336 +2680,39 @@
     // Firebase Google Sign-In - MOBILE-OPTIMIZED APPROACH
     // Make sure function is in global scope - define it multiple ways for compatibility
     async function signInWithGoogle() {
-      // Wrap everything in try-catch to ensure errors are always shown
+      const google = document.getElementById('google-signin-btn');
+      const sms = document.getElementById('sms-submit');
+      const message = document.getElementById('auth-message');
+      if (google.disabled || sms.disabled) return;
+      if (auth?.currentUser) return openJournal(auth.currentUser);
+      google.disabled = sms.disabled = true;
+      message.style.display = 'block';
+      message.textContent = 'Opening Google…';
       try {
-        console.log('🔵 signInWithGoogle called');
-        
-        const message = document.getElementById('auth-message');
-        
-        // Always show message area and clear any previous messages
-        if (!message) {
-          console.error('❌ Auth message element not found!');
-          alert('❌ ERROR\n\nCannot find message element. Please refresh the page.');
-          return;
-        }
-        
-        // Make sure message is visible and show loading state
-        message.style.display = 'block';
-        message.style.visibility = 'visible';
-        message.style.opacity = '1';
-        message.style.zIndex = '9999';
-        message.style.position = 'relative';
-        message.textContent = 'Starting sign-in...';
-        message.style.color = '#34c759';
-        message.style.background = 'rgba(52, 199, 89, 0.15)';
-        message.style.border = '2px solid rgba(52, 199, 89, 0.5)';
-        message.style.padding = '15px';
-        message.style.fontSize = '1rem';
-        message.style.fontWeight = '500';
-        
-        // Force scroll to message
-        setTimeout(() => {
-          message.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 50);
-        
-        try {
-        // Check if Firebase is initialized
-        if (!firebase || !auth) {
-          console.error('❌ Firebase not initialized:', { firebase: !!firebase, auth: !!auth });
-          message.textContent = 'Firebase is loading... Please wait a moment and try again.';
-          message.style.display = 'block';
-          message.style.color = '#ff3b30';
-          message.style.background = 'rgba(255, 59, 48, 0.15)';
-          message.style.border = '2px solid rgba(255, 59, 48, 0.5)';
-          
-          // Try to reinitialize Firebase
-          setTimeout(async () => {
-            if (initializeFirebase()) {
-              message.textContent = 'Firebase loaded! You can now sign in.';
-              message.style.color = '#34c759';
-              message.style.background = 'rgba(52, 199, 89, 0.15)';
-              message.style.border = '2px solid rgba(52, 199, 89, 0.5)';
-              setTimeout(() => {
-                message.style.display = 'none';
-              }, 2000);
-            } else {
-              message.textContent = 'Firebase failed to load. Please refresh the page.';
-              message.style.color = '#ff3b30';
-              message.style.background = 'rgba(255, 59, 48, 0.15)';
-              message.style.border = '2px solid rgba(255, 59, 48, 0.5)';
-            }
-          }, 2000);
-          return;
-        }
-        
-        console.log('✅ Firebase initialized');
-        
-        // Detect mobile devices - use redirect directly for better compatibility
-        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        const isInAppBrowser = /(FBAN|FBAV|Instagram|Line|LinkedInApp|Messenger|Pinterest|Snapchat|Twitter|WhatsApp|wv)/i.test(navigator.userAgent);
-        
-        // Sign in with Google
         const provider = new firebase.auth.GoogleAuthProvider();
-        
-        // Configure provider to help with browser compatibility
-        provider.addScope('email');
-        provider.addScope('profile');
-        provider.setCustomParameters({
-          'prompt': 'select_account',
-          'hd': '' // Allow any domain
-        });
-        
-        let result;
-        
-        // For mobile or in-app browsers, use redirect directly (more reliable)
-        if (isMobile || isInAppBrowser) {
-          console.log('Mobile/in-app browser detected, using redirect method...');
-          console.log('Current domain:', window.location.hostname);
-          console.log('Auth domain:', firebaseConfig.authDomain);
-          
-          message.textContent = 'Redirecting to Google sign-in...';
-          message.style.display = 'block';
-          message.style.visibility = 'visible';
-          message.style.opacity = '1';
-          message.style.color = '#34c759';
-          message.style.background = 'rgba(52, 199, 89, 0.15)';
-          message.style.border = '2px solid rgba(52, 199, 89, 0.5)';
-          message.style.fontSize = '1rem';
-          message.style.padding = '15px';
-          message.style.fontWeight = '500';
-          
-          // Force scroll to message
-          setTimeout(() => {
-            message.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }, 100);
-          
-          try {
-            console.log('🔄 Calling signInWithRedirect...');
-            // Store redirect attempt timestamp to detect if it actually happened
-            localStorage.setItem('redirectAttempt', Date.now().toString());
-            
-            await auth.signInWithRedirect(provider);
-            
-            console.log('✅ Redirect initiated successfully');
-            // If we get here, redirect was initiated successfully
-            // The page will navigate away, so we don't need to do anything
-            return;
-          } catch (redirectError) {
-            // Clear the redirect attempt marker
-            localStorage.removeItem('redirectAttempt');
-            
-            console.error('❌ Redirect failed:', redirectError);
-            console.error('Error code:', redirectError.code);
-            console.error('Error message:', redirectError.message);
-            console.error('Full error object:', JSON.stringify(redirectError, null, 2));
-            
-            // Show detailed error message
-            let errorMsg = '';
-            if (redirectError.code === 'auth/unauthorized-domain') {
-              errorMsg = `Domain "${window.location.hostname}" is not authorized.\n\nAdd it to Firebase authorized domains:\nhttps://console.firebase.google.com/project/spiritual-journey-e3330/authentication/settings`;
-            } else if (redirectError.code === 'auth/operation-not-allowed') {
-              errorMsg = 'Google sign-in is not enabled.\n\nEnable it in Firebase console:\nhttps://console.firebase.google.com/project/spiritual-journey-e3330/authentication/providers';
-            } else if (redirectError.message && redirectError.message.includes('redirect_uri_mismatch')) {
-              errorMsg = 'OAuth redirect URI not configured.\n\nAdd "https://' + window.location.hostname + '/__/auth/handler" to Google Cloud Console.';
-            } else {
-              errorMsg = 'Sign-in failed: ' + (redirectError.message || redirectError.code || 'Unknown error');
-            }
-            
-            // Update message with error - make it VERY visible
-            message.textContent = errorMsg;
-            message.style.display = 'block';
-            message.style.visibility = 'visible';
-            message.style.opacity = '1';
-            message.style.color = '#ff3b30';
-            message.style.fontSize = '0.95rem';
-            message.style.padding = '20px';
-            message.style.marginTop = '20px';
-            message.style.background = 'rgba(255, 59, 48, 0.25)';
-            message.style.border = '3px solid #ff3b30';
-            message.style.borderRadius = '12px';
-            message.style.fontWeight = '600';
-            message.style.lineHeight = '1.6';
-            message.style.boxShadow = '0 4px 12px rgba(255, 59, 48, 0.3)';
-            message.style.zIndex = '9999';
-            message.style.position = 'relative';
-            
-            // Scroll message into view
-            setTimeout(() => {
-              message.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }, 100);
-            
-            // Also log to console for debugging
-            console.error('❌ Sign-in error shown to user:', errorMsg);
-            
-            // ALWAYS show alert on mobile as primary notification
-            setTimeout(() => {
-              alert('❌ SIGN-IN ERROR\n\n' + errorMsg.replace(/\n/g, '\n'));
-            }, 400);
-            return;
-          }
-        }
-        
-        // For desktop browsers, try popup first
-        try {
-          result = await auth.signInWithPopup(provider);
-        } catch (popupError) {
-          console.error('Popup authentication error:', popupError);
-          
-          // Handle specific error cases
-          if (popupError.code === 'auth/popup-blocked') {
-            message.textContent = 'Popup blocked by browser. Please allow popups and try again.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          if (popupError.code === 'auth/popup-closed-by-user') {
-            message.textContent = 'Sign-in cancelled. Please try again.';
-            message.style.color = '#fbbf24';
-            return;
-          }
-          
-          if (popupError.code === 'auth/operation-not-allowed') {
-            message.textContent = 'Google sign-in is not enabled. Please contact support.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          if (popupError.code === 'auth/unauthorized-domain') {
-            message.textContent = 'Domain not authorized. Please access from the correct URL.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          // Handle the specific "disallowed_useragent" error
-          if (popupError.message.includes('disallowed_useragent') || 
-              popupError.message.includes('Access blocked') ||
-              popupError.message.includes('Use secure browsers')) {
-            message.textContent = 'Authentication blocked by browser security. Please try a different browser or access method.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-          
-          // Handle session storage issues
-          if (popupError.message.includes('missing initial state') || 
-              popupError.message.includes('sessionStorage') ||
-              popupError.message.includes('Unable to process request')) {
-            console.log('Session storage issue detected, using redirect method...');
-            message.textContent = 'Using secure sign-in method...';
-            
-            try {
-              await auth.signInWithRedirect(provider);
-              return; // Redirect will handle the rest
-            } catch (redirectError) {
-              console.error('Redirect also failed:', redirectError);
-              message.textContent = 'Sign-in failed. Please try refreshing the page and signing in again.';
-              message.style.color = '#ff6b6b';
-              return;
-            }
-          }
-          
-          // For any other popup errors, try redirect as fallback
-          console.log('Popup failed with unknown error, trying redirect method...');
-          message.textContent = 'Trying alternative sign-in method...';
-          
-          try {
-            await auth.signInWithRedirect(provider);
-            return; // Redirect will handle the rest
-          } catch (redirectError) {
-            console.error('Both popup and redirect failed:', redirectError);
-            message.textContent = 'Sign-in failed. Please try refreshing the page and signing in again.';
-            message.style.color = '#ff6b6b';
-            return;
-          }
-        }
-        
-        // User signed in successfully
-        currentUser = {
-          id: result.user.uid,
-          email: result.user.email,
-          name: result.user.displayName,
-          photoURL: result.user.photoURL,
-          isFirebase: true
-        };
-        
-        // Load reflections in background
-        await loadReflections();
-        
-        // Simple instant screen change - no loading overlay
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('main-screen').classList.remove('hidden');
-        
+        provider.setCustomParameters({prompt:'select_account'});
+        // Start inside the tap so Safari can keep the original journal open.
+        const result = await auth.signInWithPopup(provider);
+        openJournal(result.user);
       } catch (error) {
-        console.error('❌ Google sign-in error (outer catch):', error);
-        console.error('Error code:', error.code);
-        console.error('Error message:', error.message);
-        console.error('Full error:', JSON.stringify(error, null, 2));
-        
-        // Provide more specific error messages
-        let errorMessage = 'Sign-in error: ';
-        if (error.code === 'auth/popup-closed-by-user') {
-          errorMessage += 'Sign-in was cancelled. Please try again.';
-        } else if (error.code === 'auth/popup-blocked') {
-          errorMessage += 'Popup was blocked. Please allow popups and try again.';
-        } else if (error.code === 'auth/unauthorized-domain') {
-          errorMessage = `Domain "${window.location.hostname}" not authorized.\n\nPlease add it to Firebase authorized domains.`;
-        } else if (error.code === 'auth/operation-not-allowed') {
-          errorMessage = 'Google sign-in not enabled. Please enable it in Firebase console.';
-        } else if (error.message && (error.message.includes('sessionStorage') || 
-                   error.message.includes('Unable to process request') ||
-                   error.message.includes('missing initial state'))) {
-          errorMessage = 'Browser storage issue. Please try refreshing the page or use a different browser.';
-        } else {
-          errorMessage += (error.message || error.code || 'Unknown error');
+        if (auth?.currentUser) return openJournal(auth.currentUser);
+        if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+          message.style.display = 'none';
+          return;
         }
-        
-        // Make sure message element exists and is visible
-        if (message) {
-          message.textContent = errorMessage;
-          message.style.display = 'block';
-          message.style.visibility = 'visible';
-          message.style.opacity = '1';
-          message.style.color = '#ff3b30';
-          message.style.background = 'rgba(255, 59, 48, 0.2)';
-          message.style.border = '2px solid #ff3b30';
-          message.style.fontWeight = '600';
-          message.style.padding = '15px';
-          message.style.lineHeight = '1.5';
-          
-          // Scroll message into view
-          message.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (error.code === 'auth/popup-blocked' || error.code === 'auth/operation-not-supported-in-this-environment') {
+          message.textContent = 'Continuing in this window…';
+          try {
+            await auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());
+            return;
+          } catch { /* Show an actionable error below. */ }
         }
-        
-        // Always show alert as fallback
-        const isMobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (isMobile) {
-          setTimeout(() => {
-            alert('❌ Sign-In Error\n\n' + errorMessage.replace(/\n/g, ' '));
-          }, 300);
-        }
-        
-        // Also log to console
-        console.error('❌ Sign-in error shown to user:', errorMessage);
-        }
-      } catch (outerError) {
-        // Catch any errors in the error handling itself
-        console.error('❌ Error in error handler:', outerError);
-        const message = document.getElementById('auth-message');
-        if (message) {
-          message.textContent = 'Sign-in failed. Please check console for details.';
-          message.style.display = 'block';
-          message.style.visibility = 'visible';
-          message.style.opacity = '1';
-          message.style.color = '#ff3b30';
-          message.style.background = 'rgba(255, 59, 48, 0.25)';
-          message.style.border = '3px solid #ff3b30';
-          message.style.padding = '20px';
-          message.style.fontSize = '1rem';
-          message.style.fontWeight = '600';
-        }
-        alert('❌ SIGN-IN ERROR\n\nAn error occurred. Please check the page for details or refresh and try again.');
+        message.textContent = 'Google sign-in could not finish. Check your connection and try again in Safari or Chrome.';
+      } finally {
+        google.disabled = sms.disabled = false;
       }
     }
-    
+
     // CRITICAL: Explicitly assign to window for global access - this replaces the placeholder
     // Force assignment immediately after function definition - MUST replace placeholder
     if (typeof signInWithGoogle === 'function') {
@@ -2786,38 +2866,20 @@ Need help? Check the console for any error messages.`;
 
     // Handle sign out
     async function handleSignOut() {
+      if (isSaving || recognition) {
+        alert('Finish saving or stop voice typing before switching accounts.');
+        return;
+      }
+      if (draftChanged() && !confirm('Discard your unsaved changes and sign out?')) return;
       try {
         if (currentUser && currentUser.isFirebase && auth) {
           // Firebase sign out - this will clear the session and allow account switching
           await auth.signOut();
         }
         
-        // Preserve local journals; only sign out the user
-        backupReflections();
-        currentUser = null;
-        
-        // Hide sign out button and show auth screen
-        document.getElementById('sign-out-btn').style.display = 'none';
-        document.getElementById('main-screen').classList.add('hidden');
-        document.getElementById('auth-screen').classList.remove('hidden');
-        
-        // Hide options menu buttons when signed out
-        document.getElementById('start-journaling-btn').style.display = 'none';
-        document.getElementById('past-reflections-btn').style.display = 'none';
-        document.getElementById('home-btn').style.display = 'none';
-        
-        console.log('User signed out successfully - ready for account switching');
-        
+        if (!auth?.currentUser && currentUser) applyAuthState(null);
       } catch (err) {
-        console.error('Sign out error:', err);
-        
-        // Force sign out even if there's an error
-        currentUser = null;
-        reflections = [];
-        localStorage.removeItem('reflections');
-        document.getElementById('sign-out-btn').style.display = 'none';
-        document.getElementById('main-screen').classList.add('hidden');
-        document.getElementById('auth-screen').classList.remove('hidden');
+        alert('Sign-out failed. Please try again.');
       }
     }
     window.handleSignOut = handleSignOut;
@@ -2968,82 +3030,8 @@ Need help? Check the console for any error messages.`;
     }
 
     // Migrate existing local data to user account
-    async function migrateLocalData() {
-      if (!currentUser) {
-        console.log('No user logged in for migration');
-          return;
-        }
-
-      try {
-        // Check for existing local reflections
-        const localReflections = localStorage.getItem('reflections');
-        if (!localReflections) {
-          console.log('No local data to migrate');
-          return;
-        }
-
-        const localData = JSON.parse(localReflections);
-        if (localData.length === 0) {
-          console.log('No local reflections to migrate');
-          return;
-        }
-
-        console.log('Migrating', localData.length, 'local reflections to Firebase');
-        
-        // Show user that migration is happening
-        if (localData.length > 0) {
-          alert(`🔄 Syncing to Cloud Storage\n\nMigrating ${localData.length} journals to Firebase cloud storage...\n\nThis may take a moment. Your data is safe!`);
-        }
-
-        // Upload each local reflection to Firebase
-        for (const reflection of localData) {
-          const reflectionData = {
-            userId: getCurrentUserId(), // Add userId for Firebase
-            title: reflection.title,
-            reflection: reflection.reflection,
-            date: reflection.date,
-            image: reflection.image,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp() // Use proper Firebase timestamp
-          };
-
-          try {
-            await db.collection('reflections').add(reflectionData);
-            console.log('Successfully migrated reflection:', reflection.title);
-          } catch (error) {
-            console.error('Error migrating reflection:', error);
-          }
-        }
-
-        // Reload reflections from database
-        await loadReflections();
-        console.log('Data migration completed');
-        
-        // Clear localStorage to free up space now that data is in Firebase
-        try {
-          // Keep only essential data, clear the rest
-          const keysToKeep = ['offline_cache', 'theme', 'lastQuotaError'];
-          const keysToRemove = [];
-          
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && !keysToKeep.includes(key) && !key.startsWith('image_backup_')) {
-              keysToRemove.push(key);
-            }
-          }
-          
-          keysToRemove.forEach(key => localStorage.removeItem(key));
-          console.log(`Cleared ${keysToRemove.length} localStorage keys to free up space`);
-        } catch (e) {
-          console.warn('Could not clear localStorage:', e);
-        }
-        
-        // Show success message
-        alert(`✅ Cloud Sync Complete!\n\nSuccessfully migrated ${localData.length} journals to Firebase cloud storage.\n\n• Your journals are now safely stored in the cloud\n• No more storage quota issues\n• Access your journals from any device\n• Your data is automatically backed up\n• Browser storage has been cleared to free up space`);
-
-      } catch (err) {
-        console.error('Error during data migration:', err);
-      }
-    }
+    // Local journals and queued deletions must never be applied automatically at sign-in.
+    let journalLoadFailed = false;
 
     async function loadReflections() {
       if (!currentUser) {
@@ -3119,96 +3107,36 @@ Need help? Check the console for any error messages.`;
           console.error('Firebase user detected but no user ID available');
           return;
         }
-        console.log('Loading reflections for Firebase user:', userId);
+        const session = currentUser;
+        let timer;
         try {
-          const snapshot = await db.collection('reflections')
-            .where('userId', '==', userId)
-            .orderBy('createdAt', 'desc')
-            .get();
-          
+          const request = db.collection('reflections').where('userId', '==', userId)
+            .get({source:'server'});
+          const snapshot = await Promise.race([request, new Promise((_,reject) => {
+            timer = setTimeout(() => reject({code:'deadline-exceeded'}), 30000);
+          })]);
+          if (session !== currentUser || getCurrentUserId() !== userId) return;
+          session.readError = null;
           trackDatabaseOperation('reads');
-          
+          journalLoadFailed = false;
           reflections = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
+            ...doc.data(),
+            id: doc.id
           }));
           
           console.log('Loaded', reflections.length, 'reflections from Firebase');
           
-          // For Firebase users, only keep minimal data in localStorage for offline access
-          // Don't save full reflections to avoid quota issues
-          try {
-            // Only save a minimal offline cache (last 3 reflections without images)
-            const offlineCache = reflections.slice(0, 3).map(reflection => ({
-              id: reflection.id,
-              title: reflection.title,
-              date: reflection.date,
-              // Don't include images or full text to save space
-            }));
-            localStorage.setItem('offline_cache', JSON.stringify(offlineCache));
-            console.log('Created minimal offline cache');
-          } catch (e) {
-            console.warn('Could not create offline cache:', e);
-            // Don't show error to user - Firebase is primary storage
-          }
+          // Do not overwrite local backups with a partial cache or another user's data.
           return;
         } catch (error) {
-          console.error('Error loading Firebase reflections:', error);
-          console.error('Error details:', {
-            code: error.code,
-            message: error.message,
-            userId: getCurrentUserId()
-          });
-          
-          // Decide how to surface this error
-          const isExplicitFirestoreQuota = error && (error.code === 'resource-exhausted' || error.code === 'permission-denied:RESOURCE_EXHAUSTED');
-          const browserMsg = (error && (error.message || error.name || '')).toLowerCase();
-          const isBrowserStorageQuota = !isExplicitFirestoreQuota && browserMsg.includes('quota');
-
-          if (isExplicitFirestoreQuota) {
-            // Store quota error timestamp only for explicit Firestore quota errors
-            localStorage.setItem('lastQuotaError', Date.now().toString());
-            alert(`📊 Firebase Quota Exceeded\n\nYour Firebase quota has been reached.\n\n✅ Your journals are saved locally and will sync when quota resets.`);
-          } else if (error.code === 'permission-denied') {
-            alert(`🔒 Permission Denied\n\nThere's an issue with database permissions.\n\n✅ Your journals are saved locally and will sync when fixed.`);
-          } else if (error.code === 'unavailable') {
-            alert(`🌐 Service Unavailable\n\nFirebase is temporarily unavailable.\n\n✅ Your journals are saved locally and will sync when service returns.`);
-          } else if (!isBrowserStorageQuota) {
-            // Only show a generic connection alert if this is NOT a local browser storage quota
-            alert(`⚠️ Connection Error\n\nError: ${error.message}\n\n✅ Your journals are saved locally and will sync when connection is restored.`);
-          } else {
-            console.warn('Local browser storage quota issue while loading. Falling back to existing local data.');
-          }
-          
-          // Fallback to local backups/localStorage
-          let localReflections = localStorage.getItem('reflections');
-          if (!localReflections) {
-            const backup = localStorage.getItem('reflections_backup');
-            if (backup) {
-              try {
-                const parsed = JSON.parse(backup);
-                if (parsed && Array.isArray(parsed.reflections)) {
-                  reflections = parsed.reflections;
-                  console.log('Restored from backup with', reflections.length, 'reflections');
-                  saveReflectionsToLocalStorageSafely();
-                  return;
-                }
-              } catch (e) {
-                console.warn('Failed to parse backup:', e);
-              }
-            }
-          }
-          if (localReflections) {
-            reflections = JSON.parse(localReflections);
-            console.log('Using localStorage fallback with', reflections.length, 'reflections');
-          } else {
-            reflections = [];
-            console.log('No local data available');
-          }
+          if (session !== currentUser || getCurrentUserId() !== userId) return;
+          session.readError = error.code;
+          journalLoadFailed = true;
+          console.warn('Heartnotes could not read the journal.', error.code);
           return;
-        }
+        } finally { clearTimeout(timer); }
       }
-        
+
       // Fallback for non-Firebase users (should not happen in current setup)
       console.log('No Firebase user detected, showing empty reflections');
       reflections = [];
@@ -3282,7 +3210,7 @@ Need help? Check the console for any error messages.`;
           trackDatabaseOperation('writes');
           console.log('💾 Adding new reflection to Firebase array (unshift)');
           console.log('💾 Reflections count before Firebase unshift:', reflections.length);
-            reflections.unshift({ id: docRef.id, ...reflectionData });
+            reflections.unshift({ id: docRef.id, ...reflectionData, createdAt: new Date() });
           console.log('💾 Reflections count after Firebase unshift:', reflections.length);
           console.log('✅ Reflection added successfully with ID:', docRef.id);
         }
@@ -3300,16 +3228,11 @@ Need help? Check the console for any error messages.`;
           
           // Reset save button
           saveButton.disabled = false;
-          saveButton.textContent = 'Save Reflection';
+          saveButton.textContent = 'Save';
           
-          // If editing an existing reflection, go back to past reflections page
-          if (editingIndex !== null) {
-            editingIndex = null;
-            goBackToPastReflections();
-          } else {
-          editingIndex = null;
-          goBack();
-          }
+          album.clear(); document.getElementById('paper-query').value = '';
+          document.getElementById('paper-search').hidden = true;
+          goBackToPastReflections();
           return;
         } catch (error) {
           console.error('Error saving to Firebase:', error);
@@ -3323,7 +3246,7 @@ Need help? Check the console for any error messages.`;
           // Reset save button
           const saveButton = document.getElementById('save');
           saveButton.disabled = false;
-          saveButton.textContent = 'Save Reflection';
+          saveButton.textContent = 'Save';
           
           // Handle specific error types (only show quota when Firestore explicitly reports it)
           let errorMessage = '';
@@ -3353,14 +3276,14 @@ Need help? Check the console for any error messages.`;
 
 
     function showEntryScreen(index = null) {
-      // No authentication required - allow everyone to create reflections
-      document.getElementById('main-screen').classList.add('hidden');
+      const editor = document.getElementById('entry-screen');
+      editor.classList.toggle('editing', index !== null);
+      document.getElementById('cancel-edit').hidden = index === null;
+      document.getElementById('save').textContent = index === null ? 'Save' : 'Save changes';
       document.getElementById('entry-screen').classList.remove('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
+      document.getElementById('history-screen').classList.remove('hidden');
       document.getElementById('options-menu').style.display = 'none';
       
-      // Hide the back button when going to entry screen
-      document.getElementById('back-to-inspire-btn').style.display = 'none';
       document.getElementById('title').value = '';
       document.getElementById('reflection').value = '';
       document.getElementById('image-input').value = '';
@@ -3371,8 +3294,8 @@ Need help? Check the console for any error messages.`;
       editingIndex = index;
       if (index !== null && reflections[index]) {
         // Editing existing reflection - preserve original date
-        document.getElementById('title').value = reflections[index].title;
-        document.getElementById('reflection').value = reflections[index].reflection;
+        document.getElementById('title').value = reflections[index].title || '';
+        document.getElementById('reflection').value = reflections[index].reflection || '';
         
         // Set the original date from the reflection
         const originalDate = reflections[index].date;
@@ -3384,7 +3307,7 @@ Need help? Check the console for any error messages.`;
           const loading = document.getElementById('image-loading');
         const thumbs = document.getElementById('image-thumbs');
           
-        const imagesArray = reflections[index].images && Array.isArray(reflections[index].images)
+        const imagesArray = Array.isArray(reflections[index].images) && reflections[index].images.length
           ? reflections[index].images
           : (reflections[index].image ? [reflections[index].image] : []);
         if (imagesArray.length > 0) {
@@ -3428,132 +3351,47 @@ Need help? Check the console for any error messages.`;
         };
         const formattedDate = now.toLocaleDateString('en-US', entryOptions);
         document.getElementById('entry-date').textContent = formattedDate;
-        // Show a random question every time the user opens Start Journaling
+        // Refresh the writing prompt for a new note.
         newQuestion();
       }
+      document.getElementById('reflection-question').hidden = index !== null;
       // Ensure save button is properly enabled/disabled
       checkSaveEnabled();
-      document.getElementById('start-voice').disabled = false;
-      newQuestion();
+      document.getElementById('history-screen').scrollTop = 0;
       updateDateTime();
     }
 
-    function goBack(showWelcome = false) {
-      if (recognition) recognition.stop();
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      document.getElementById('main-screen').classList.remove('hidden');
-      editingIndex = null;
-      
-      // Hide the back button when returning to main screen
-      document.getElementById('back-to-inspire-btn').style.display = 'none';
-      
-      // Show welcome message if user just signed up
-      if (showWelcome && user) {
-        const welcomeMessage = document.getElementById('welcome-message');
-        welcomeMessage.textContent = 'Welcome! Your account has been created and you\'re now logged in.';
-        welcomeMessage.style.display = 'block';
-        
-        // Hide welcome message after 5 seconds
-        setTimeout(() => {
-          welcomeMessage.style.display = 'none';
-        }, 5000);
-      }
-    }
-    
-    function goBackToInspire() {
-      // This function is called from the back button on main screen
-      // It's essentially the same as goBack() but more explicit
-      goBack();
-    }
-    
     function goBackToPastReflections() {
-      // Go back to past reflections page after saving
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('main-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.remove('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      
-      // Show the back button on main screen when viewing history
-      document.getElementById('back-to-inspire-btn').style.display = 'block';
-      
-      // Reset editing state
-      editingIndex = null;
-      
-      // Refresh the history display
+      showEntryScreen();
       refreshHistoryDisplay();
-
-      // Scroll to top to show newest entry
-      try {
-        const list = document.getElementById('history-list');
-        const screen = document.getElementById('history-screen');
-        if (list) list.scrollTop = 0;
-        if (screen) screen.scrollTop = 0;
-        if (typeof window !== 'undefined' && window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-        requestAnimationFrame(() => {
-          const firstItem = list && list.querySelector('.history-item');
-          if (firstItem && typeof firstItem.scrollIntoView === 'function') {
-            firstItem.scrollIntoView({ behavior: 'auto', block: 'start' });
-          }
-        });
-      } catch (e) {
-        // non-critical
-      }
-    }
-    
-    function goToHome() {
-      // Navigate to home page from anywhere in the app
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      document.getElementById('main-screen').classList.remove('hidden');
-      
-      // Hide the back button when going to home
-      document.getElementById('back-to-inspire-btn').style.display = 'none';
-      
-      // Reset any editing state
-      editingIndex = null;
     }
 
-    async function showHistory() {
-      // No authentication required - allow everyone to view reflections
-      document.getElementById('main-screen').classList.add('hidden');
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.remove('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      
-      // Show the back button on main screen when viewing history
-      document.getElementById('back-to-inspire-btn').style.display = 'block';
-      
-      await loadReflections();
-      refreshHistoryDisplay();
+    function goToHome() { showHistory(); }
 
-      // Ensure the newest (top) item is visible without manual scrolling
-      try {
-        const list = document.getElementById('history-list');
-        const screen = document.getElementById('history-screen');
-        if (list) list.scrollTop = 0;
-        if (screen) screen.scrollTop = 0;
-        if (typeof window !== 'undefined' && window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-        // Focus first item if present
-        requestAnimationFrame(() => {
-          const firstItem = list && list.querySelector('.history-item');
-          if (firstItem && typeof firstItem.scrollIntoView === 'function') {
-            firstItem.scrollIntoView({ behavior: 'auto', block: 'start' });
-          }
-        });
-      } catch (e) {
-        // non-critical
-      }
+    function showHistory() {
+      document.getElementById('history-screen').scrollTop = 0;
+    }
+
+    function draftChanged() {
+      const original = reflections[editingIndex];
+      const photos = original?.images?.length ? original.images : original?.image ? [original.image] : [];
+      return document.getElementById('title').value !== (original?.title || '') ||
+        document.getElementById('reflection').value !== (original?.reflection || '') ||
+        photos.length !== currentImages.length || photos.some((src,i) => currentImages[i] !== src);
+    }
+
+    function cancelNoteEdit() {
+      if (!recognition && !isSaving && (!draftChanged() || confirm('Discard unsaved changes?'))) showEntryScreen();
     }
 
     function editReflection(index) {
-      showEntryScreen(index);
+      if (isSaving || recognition) return;
+      if (editingIndex !== index) {
+        if (draftChanged() && !confirm('Discard your unsaved changes and edit this note?')) return;
+        showEntryScreen(index);
+      }
+      document.getElementById('history-screen').scrollTop = 0;
+      document.getElementById('reflection').focus();
     }
 
     function reviewReflection(index) {
@@ -3615,7 +3453,7 @@ Need help? Check the console for any error messages.`;
 
     function debugReflections() {
       console.log('=== DEBUG REFLECTIONS ===');
-      console.log('Reflections array:', reflections);
+      if (currentUser?.loading) return;
       console.log('Reflections length:', reflections.length);
       console.log('localStorage reflections:', localStorage.getItem('reflections'));
       
@@ -3977,9 +3815,108 @@ Need help? Check the console for any error messages.`;
     }
 
 
+    function paperFilter(type) {
+      const box = document.getElementById('paper-search');
+      const input = document.getElementById('paper-query');
+      box.hidden = !type;
+      input.value = '';
+      if (type) {
+        input.type = type;
+        input.focus();
+        if (type === 'date') {
+          try { input.showPicker?.(); } catch { /* Native date field remains accessible. */ }
+        }
+      }
+      refreshHistoryDisplay();
+    }
+
+    function dayKey(date) {
+      return [date.getFullYear(), date.getMonth()+1, date.getDate()]
+        .map(value => String(value).padStart(2,'0')).join('-');
+    }
+
+    function renderTimeline(list, entries, getTime) {
+      album.update(entries.map(({item})=>{
+        const t=getTime(item);
+        const src=(Array.isArray(item.images) && item.images[0]) || item.image;
+        return {k:t ? dayKey(new Date(t)) : '',thumb:src?()=>{
+          const img=new Image();img.loading='lazy';img.alt='';img.src=src;return img;
+        }:null};
+      }));
+      const filter = document.getElementById('paper-query');
+      const query = filter.value.trim().toLowerCase();
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate()-1);
+      let previous = null;
+      for (const {item, originalIndex} of entries) {
+        const timestamp = getTime(item);
+        const date = timestamp ? new Date(timestamp) : null;
+        const key = date ? dayKey(date) : '';
+        if (!album.match(key)) continue;
+        if (query && (filter.type === 'date' ? query !== key :
+            ![item.title,item.reflection].some(value => String(value || '').toLowerCase().includes(query)))) continue;
+        if (previous !== key) {
+          const heading = document.createElement('h2');
+          heading.className = 'day';
+          heading.textContent = !date ? 'Undated' : key === dayKey(today) ? 'Today' :
+            key === dayKey(yesterday) ? 'Yesterday' : date.toLocaleDateString('en-US',{weekday:'short'});
+          const fullDate = document.createElement('span');
+          fullDate.textContent = date?.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) || '';
+          heading.append(fullDate);
+          list.append(heading);
+          previous = key;
+        }
+        const article = document.createElement('article');
+        const time = document.createElement('time');
+        if (date) {
+          time.dateTime = date.toISOString();
+          time.textContent = date.toTimeString().slice(0,5);
+        }
+        const body = document.createElement('div');
+        const photos = item.images?.length && Array.isArray(item.images) ? item.images : item.image ? [item.image] : [];
+        if (photos.length) {
+          const gallery = document.createElement('div');
+          gallery.className = 'images';
+          photos.forEach((src,i) => {
+            const button = document.createElement('button');
+            const img = new Image();
+            img.loading = 'lazy';
+            img.alt = 'Photo ' + (i+1) + ' of ' + photos.length;
+            img.src = src;
+            button.onclick = () => openImageModal(img.src, img.alt);
+            button.append(img);
+            gallery.append(button);
+          });
+          body.append(gallery);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'kebab-container';
+        actions.innerHTML = '<button class="kebab-button" aria-label="Note options">⋯</button>' +
+          '<div class="kebab-dropdown"><button class="kebab-item">Edit</button><button class="kebab-item">Delete</button></div>';
+        const menu = actions.lastElementChild;
+        menu.id = 'kebab-menu-' + originalIndex;
+        actions.firstElementChild.onclick = event => toggleKebabMenu(event,originalIndex);
+        menu.firstElementChild.onclick = () => editReflection(originalIndex);
+        menu.lastElementChild.onclick = () => deleteReflection(originalIndex);
+        const title = document.createElement('button');
+        title.className = 'note-title';
+        title.textContent = item.title || '';
+        title.hidden = !item.title;
+        title.onclick = () => editReflection(originalIndex);
+        const text = document.createElement('p');
+        text.textContent = item.reflection || '';
+        text.onclick = () => editReflection(originalIndex);
+        body.append(actions,title,text);
+        article.append(time,body);
+        list.append(article);
+      }
+      if (!list.childElementCount) list.textContent = 'No matching notes.';
+    }
+
     function refreshHistoryDisplay() {
       console.log('Refreshing history display with', reflections.length, 'reflections');
-      console.log('Reflections array:', reflections);
+      if (currentUser?.loading) return;
       const list = document.getElementById('history-list');
       
       if (!list) {
@@ -3988,11 +3925,12 @@ Need help? Check the console for any error messages.`;
       }
       
       list.innerHTML = '';
+      if (!reflections.length) album.update([]);
 
-      // Try to restore images from backups if they're missing
+      // Never attach another entry’s index-based backup to a cloud record.
       let restoredImages = 0;
       reflections.forEach((reflection, index) => {
-        if (!reflection.image || reflection.image.length === 0) {
+        if (!isFirebaseUser() && (!reflection.image || reflection.image.length === 0)) {
           // Try to restore from image backups
           const mapping = localStorage.getItem('image_backup_mapping');
           if (mapping) {
@@ -4022,8 +3960,36 @@ Need help? Check the console for any error messages.`;
         saveReflectionsToLocalStorageSafely();
       }
       
+      if (journalLoadFailed) {
+        const warning = document.createElement('p');
+        warning.textContent = 'Could not refresh your notes. Your list may be incomplete.';
+        const retry = document.createElement('button');
+        retry.textContent = 'Try again';
+        retry.onclick = async () => {
+          if (editingIndex !== null || isSaving) return;
+          retry.disabled = true;
+          await refreshSignedInJournal();
+        };
+        list.append(warning,retry);
+        if (!reflections.length) return;
+      }
       if (!reflections || reflections.length === 0) {
-        list.innerHTML = '<p>No reflections yet. Start journaling to see them here!</p>';
+        const notice = document.createElement('div');
+        notice.className = 'emptyJournal';
+        const account = auth?.currentUser;
+        const phoneLogin = account?.providerData?.some(p => p.providerId === 'phone');
+        notice.textContent = phoneLogin
+          ? 'No notes found for the phone number ending in ' + (account.phoneNumber || '').slice(-4) + '. If you used another sign-in before, try it again.'
+          : 'No notes found for this Google account. If you wrote your journal using a phone number, sign in with that number to see it.';
+        const change = document.createElement('button');
+        change.type = 'button';
+        change.textContent = phoneLogin ? 'Switch account' : 'Sign out and use phone';
+        change.onclick = async () => {
+          await handleSignOut();
+          if (!auth.currentUser && !phoneLogin) document.getElementById('phone-number').focus();
+        };
+        notice.append(change);
+        list.append(notice);
         console.log('No reflections to display');
         return;
       }
@@ -4069,75 +4035,7 @@ Need help? Check the console for any error messages.`;
       const itemsWithOriginalIndex = reflections.map((it, idx) => ({ item: it, originalIndex: idx }));
       itemsWithOriginalIndex.sort((a, b) => getItemTime(b.item) - getItemTime(a.item));
 
-      itemsWithOriginalIndex.forEach(({ item, originalIndex }) => {
-        console.log('Creating display for reflection', originalIndex, ':', item.title);
-        
-        // Format the date and time properly
-        let displayDate = 'No date';
-        if (item.createdAt) {
-          // Handle Firebase timestamp
-          const date = item.createdAt.toDate ? item.createdAt.toDate() : new Date(item.createdAt);
-          displayDate = date.toLocaleString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          });
-        } else if (item.date) {
-          // Fallback to the date field
-          displayDate = item.date;
-        }
-        
-        // Get all images (from images array or fallback to single image)
-        const allImages = item.images && Array.isArray(item.images) && item.images.length > 0 
-          ? item.images 
-          : (item.image ? [item.image] : []);
-        
-        // Create images HTML
-        const imagesHtml = allImages.length > 0 
-          ? `<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0;">
-               ${allImages.map(img => `<img src="${img}" style="max-width: 120px; max-height: 120px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); background: transparent !important; object-fit: cover; cursor: pointer; transition: transform 0.2s ease;" onclick="this.style.transform = this.style.transform === 'scale(1.1)' ? 'scale(1)' : 'scale(1.1)'">`).join('')}
-             </div>`
-          : '';
-        
-        // Format reflection text to preserve paragraph breaks
-        const reflectionText = item.reflection || 'No content';
-        const formattedText = reflectionText.replace(/\n/g, '<br>');
-        
-        const div = document.createElement('div');
-        div.className = 'history-item';
-        div.innerHTML = `
-          <h3>${item.title || 'Untitled'}</h3>
-          <div>${formattedText}</div>
-          <small style="color: var(--text-muted); font-size: 0.85rem; margin-top: 8px; display: block;">${displayDate}</small>
-          ${imagesHtml}
-          <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-            <div class="kebab-container">
-              <button class="kebab-button" onclick="toggleKebabMenu(event, ${originalIndex})" aria-label="More options">⋯</button>
-              <div class="kebab-dropdown" id="kebab-menu-${originalIndex}">
-                <button class="kebab-item" onclick="editReflection(${originalIndex}); closeAllKebabMenus()">Edit</button>
-                <button class="kebab-item" onclick="deleteReflection(${originalIndex}); closeAllKebabMenus()">Delete</button>
-              </div>
-            </div>
-          </div>
-        `;
-        list.appendChild(div);
-      });
-      
-      console.log('History display refreshed with', reflections.length, 'items');
-
-      // Ensure the user sees the newest entries immediately
-      try {
-        list.scrollTop = 0;
-        if (typeof window !== 'undefined' && window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-      } catch (e) {
-        // Non-critical if scrolling fails
-      }
+      renderTimeline(list, itemsWithOriginalIndex, getItemTime);
     }
 
     function closeAllKebabMenus() {
@@ -4339,11 +4237,10 @@ Need help? Check the console for any error messages.`;
 
     // Track database operations for quota management
     function trackDatabaseOperation(operation) {
-      const today = new Date().toDateString();
-      const key = `${operation}_${today}`;
-      const current = parseInt(localStorage.getItem(key) || '0');
-      localStorage.setItem(key, (current + 1).toString());
-      console.log(`📊 Database ${operation}: ${current + 1} today`);
+      try {
+        const key = operation + '_' + new Date().toDateString();
+        localStorage.setItem(key, String(Number(localStorage.getItem(key) || 0) + 1));
+      } catch { /* A local usage counter must never block the journal. */ }
     }
 
     // Check and display quota status
@@ -4455,8 +4352,8 @@ Need help? Check the console for any error messages.`;
     function setThemeMetaColor(theme) {
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       const tileMeta = document.querySelector('meta[name="msapplication-TileColor"]');
-      const darkColor = '#0f0f23';
-      const lightColor = '#e0f2fe';
+      const darkColor = '#28211d';
+      const lightColor = '#f8f4ec';
       const color = theme === 'sky' ? lightColor : darkColor;
       if (metaTheme) metaTheme.setAttribute('content', color);
       if (tileMeta) tileMeta.setAttribute('content', color);
@@ -4480,18 +4377,6 @@ Need help? Check the console for any error messages.`;
       }
       setThemeMetaColor('sky');
       
-      // AGGRESSIVE sky theme color override
-      document.body.style.setProperty('background-color', '#e0f2fe', 'important');
-      document.body.style.setProperty('background', 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%)', 'important');
-      document.body.style.setProperty('color', '#0c4a6e', 'important');
-      document.documentElement.style.setProperty('background-color', '#e0f2fe', 'important');
-      
-      // Also override CSS variables
-      document.documentElement.style.setProperty('--bg-primary', '#e0f2fe', 'important');
-      document.documentElement.style.setProperty('--bg-secondary', '#bae6fd', 'important');
-      document.documentElement.style.setProperty('--bg-tertiary', '#7dd3fc', 'important');
-      document.documentElement.style.setProperty('--text-primary', '#0c4a6e', 'important');
-      
       // Sky theme applied
     }
 
@@ -4512,18 +4397,6 @@ Need help? Check the console for any error messages.`;
         }, 500);
       }
       setThemeMetaColor('dark');
-      
-      // AGGRESSIVE dark theme color override
-      document.body.style.setProperty('background-color', '#0f0f23', 'important');
-      document.body.style.setProperty('background', 'linear-gradient(180deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)', 'important');
-      document.body.style.setProperty('color', '#ffffff', 'important');
-      document.documentElement.style.setProperty('background-color', '#0f0f23', 'important');
-      
-      // Also override any CSS variables that might be interfering
-      document.documentElement.style.setProperty('--bg-primary', '#0f0f23', 'important');
-      document.documentElement.style.setProperty('--bg-secondary', '#1a1a2e', 'important');
-      document.documentElement.style.setProperty('--bg-tertiary', '#16213e', 'important');
-      document.documentElement.style.setProperty('--text-primary', '#ffffff', 'important');
       
       // Dark theme applied
     }
@@ -4566,32 +4439,49 @@ Need help? Check the console for any error messages.`;
     }
 
     function startVoiceRecognition() {
-      if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-        alert('Speech recognition is not supported in your browser. Use Chrome.');
+      const button = document.getElementById('voice-tool');
+      const status = document.getElementById('voice-status');
+      const label = button.querySelector('span');
+      const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (recognition) {
+        recognition.stop();
         return;
       }
-      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-      recognition.lang = 'en-US';
-      recognition.interimResults = true;
-      recognition.continuous = true;
-      recognition.onresult = (event) => {
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const res = event.results[i];
-          const chunk = res[0].transcript;
-          if (res.isFinal) {
-            appendSmartSentence(chunk);
-          }
-        }
+      if (!Engine) {
+        status.textContent = 'Voice typing is unavailable here. Try your keyboard microphone.';
+        return;
+      }
+      const session = new Engine();
+      recognition = session;
+      session.lang = 'en-US';
+      session.continuous = true;
+      session.interimResults = false;
+      function finish(message) {
+        if (session !== recognition) return;
+        recognition = null;
+        button.setAttribute('aria-pressed','false');
+        label.textContent = 'Voice';
+        status.textContent = message;
         checkSaveEnabled();
+      }
+      session.onresult = event => {
+        if (session !== recognition) return;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) appendSmartSentence(event.results[i][0].transcript);
+        }
       };
-      recognition.onend = () => {
-        // Voice recognition ended, user can now save
-        console.log('Voice recognition ended');
-      };
-      recognition.onerror = () => {
-        console.log('Voice recognition error');
-      };
-      recognition.start();
+      session.onend = () => finish('');
+      session.onerror = event => finish(event.error === 'not-allowed' ?
+        'Microphone access is off.' : 'Voice typing stopped. Tap Voice to retry.');
+      try {
+        session.start();
+        button.setAttribute('aria-pressed','true');
+        label.textContent = 'Stop';
+        status.textContent = 'Listening…';
+        document.getElementById('save').disabled = true;
+      } catch {
+        finish('Could not start voice typing.');
+      }
     }
 
     function stopVoiceRecognition() {
@@ -4620,7 +4510,7 @@ Need help? Check the console for any error messages.`;
       const title = document.getElementById('title').value.trim();
       const hasImages = currentCount > 0;
       
-      if (title && hasImages) {
+      if (hasImages && !recognition && !currentUser?.loading) {
         const saveButton = document.getElementById('save');
         if (saveButton && saveButton.disabled) {
           saveButton.disabled = false;
@@ -4640,7 +4530,7 @@ Need help? Check the console for any error messages.`;
       });
       
       if (saveButton) {
-        saveButton.disabled = !canSaveResult;
+        saveButton.disabled = !!currentUser?.loading || !!recognition || !canSaveResult;
         console.log('🔧 Save button disabled set to:', !canSaveResult);
       }
       
@@ -4654,7 +4544,7 @@ Need help? Check the console for any error messages.`;
       // Simplified image check - just check if we have any images
       const hasImage = Array.isArray(currentImages) && currentImages.length > 0;
       
-      const canSaveResult = !!(title && (reflection || hasImage));
+      const canSaveResult = !!(reflection || hasImage);
       
       // Debug logging
       console.log('🔍 canSave check:', {
@@ -4704,12 +4594,16 @@ Need help? Check the console for any error messages.`;
     }
     
     async function saveReflection() {
+      if (currentUser?.loading || recognition || !canSave()) return;
       if (isSaving) {
         console.log('💾 Save already in progress, ignoring duplicate click');
         return;
       }
       
       isSaving = true;
+      document.getElementById('entry-screen').inert = true;
+      document.getElementById('history-list').inert = true;
+      document.getElementById('save').textContent = 'Saving…';
       console.log('💾 Save button clicked!');
       console.log('💾 Current state:', {
         title: document.getElementById('title').value.trim(),
@@ -4729,6 +4623,10 @@ Need help? Check the console for any error messages.`;
         alert('Error saving reflection: ' + error.message);
       } finally {
         isSaving = false;
+        document.getElementById('entry-screen').inert = false;
+        document.getElementById('history-list').inert = false;
+        document.getElementById('save').textContent = editingIndex === null ? 'Save' : 'Save changes';
+        checkSaveEnabled();
       }
     }
     
@@ -4892,7 +4790,7 @@ Need help? Check the console for any error messages.`;
                 // Additional check to ensure save button is enabled if we have title and images
                 const title = document.getElementById('title').value.trim();
                 const hasImages = Array.isArray(currentImages) && currentImages.length > 0;
-                if (title && hasImages) {
+                if (hasImages && !recognition && !currentUser?.loading) {
                   const saveButton = document.getElementById('save');
                   saveButton.disabled = false;
                   console.log('🔧 Force-enabled save button due to title + images');
@@ -5129,70 +5027,12 @@ Need help? Check the console for any error messages.`;
     document.getElementById('image-input').addEventListener('change', previewImage);
     document.getElementById('camera-input').addEventListener('change', previewImage);
     
-    // Add click listeners for gallery and camera buttons
-    document.querySelector('label[for="image-input"]').addEventListener('click', function(e) {
-      e.preventDefault(); // Prevent default label behavior
-      console.log('Photos button clicked');
-      
-      // Simple approach: create a clean input and trigger it
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.style.display = 'none';
-      input.addEventListener('change', previewImage);
-      
-      // Add to DOM and trigger
-      document.body.appendChild(input);
-      input.click();
-      
-      // Clean up
-      setTimeout(() => {
-        if (document.body.contains(input)) {
-          document.body.removeChild(input);
-        }
-      }, 1000);
-    });
-    
-    document.querySelector('label[for="camera-input"]').addEventListener('click', function(e) {
-      e.preventDefault(); // Prevent default label behavior
-      console.log('Camera button clicked');
-      
-      // Ensure the camera input opens camera
-      const cameraInput = document.getElementById('camera-input');
-      cameraInput.setAttribute('capture', 'environment');
-      
-      // Trigger the camera
-      cameraInput.click();
-    });
-
     // Handle redirect authentication result - improved for mobile
     async function handleRedirectResult() {
       try {
         const result = await auth.getRedirectResult();
         if (result.user) {
-          console.log('✅ Redirect authentication successful');
-          currentUser = {
-            id: result.user.uid,
-            email: result.user.email,
-            name: result.user.displayName,
-            photoURL: result.user.photoURL,
-            isFirebase: true
-          };
-          
-          // Load reflections first
-          await loadReflections();
-          
-          // Hide auth screen and show main screen immediately
-          document.getElementById('auth-screen').classList.add('hidden');
-          document.getElementById('main-screen').classList.remove('hidden');
-          document.getElementById('sign-out-btn').style.display = 'block';
-          
-          // Show options menu buttons
-          document.getElementById('start-journaling-btn').style.display = 'block';
-          document.getElementById('past-reflections-btn').style.display = 'block';
-          document.getElementById('home-btn').style.display = 'block';
-          
-          console.log('User signed in successfully via redirect');
+          openJournal(result.user);
         } else {
           // Check if there was an error during redirect
           const urlParams = new URLSearchParams(window.location.search);
@@ -5208,7 +5048,7 @@ Need help? Check the console for any error messages.`;
         console.error('Redirect authentication error:', error);
         // Don't show error if it's just "no redirect result" (normal case)
         if (error.code !== 'auth/credential-already-in-use' && 
-            !error.message.includes('no redirect result')) {
+            !error.message?.includes('no redirect result')) {
           const message = document.getElementById('auth-message');
           message.textContent = 'Sign-in error. Please try again.';
           message.style.color = '#ff6b6b';
@@ -5247,10 +5087,7 @@ Need help? Check the console for any error messages.`;
       if (initializeFirebase()) {
           firebaseInitialized = true;
         console.log('Firebase initialized successfully');
-        await initFirebaseAuth();
-        
-        // Check for redirect authentication result
-        await handleRedirectResult();
+        initFirebaseAuth();
           break;
       } else {
           console.log(`Firebase initialization attempt ${i + 1} failed, retrying...`);
@@ -5259,18 +5096,21 @@ Need help? Check the console for any error messages.`;
       }
       
       if (!firebaseInitialized) {
-        console.log('Firebase not configured after retries, showing auth screen');
-        showAuthScreen();
+        const check = document.getElementById('session-check');
+        check.textContent = 'Could not connect to sign-in. ';
+        const retry = document.createElement('button');
+        retry.textContent = 'Try again';
+        retry.onclick = () => location.reload();
+        check.append(retry);
       }
       
       setInterval(updateDateTime, 1000);
       updateDateTime();
       
-      // Auto-retry any failed deletions
-      await autoRetryFailedDeletions();
+      // Never retry deletions from an earlier session on startup.
       
       // Check quota status
-      checkQuotaStatus();
+      try { checkQuotaStatus(); } catch { /* Optional browser storage. */ }
       
       // Check storage health
       checkStorageHealth();
@@ -5280,90 +5120,114 @@ Need help? Check the console for any error messages.`;
       
     }
     
-    // Initialize Firebase Auth
-    async function initFirebaseAuth() {
+    // All sign-in paths converge here. A delayed observer and a credential
+    // callback for the same account must not recreate the editor.
+    function openJournal(user) {
+      if (!user || auth.currentUser?.uid !== user.uid) return;
+      if (currentUser?.id === user.uid) return;
+      showAuthScreen();
+      currentUser = {
+        id: user.uid, email: user.email, name: user.displayName,
+        photoURL: user.photoURL, isFirebase: true
+      };
+      reflections = [];
+      journalLoadFailed = false;
+      showMainScreen();
+      showEntryScreen();
+      return refreshSignedInJournal();
+    }
+
+    async function refreshSignedInJournal() {
+      const session = currentUser;
+      if (!session || session.loading || editingIndex !== null || isSaving) return;
+      session.loading = true;
+      const status = document.getElementById('journal-status');
+      status.textContent = 'Loading your notes…';
+      const slow = setTimeout(() => {
+        if (session === currentUser && session.loading && !journalLoadFailed)
+          status.textContent = 'Signed in. Your notes and photos are still loading. You can start typing now.';
+      }, 3500);
+      document.getElementById('history-list').setAttribute('aria-busy','true');
+      checkSaveEnabled();
       try {
-        // Check for redirect result first (in case user just came back from redirect)
-        try {
-          const result = await auth.getRedirectResult();
-          if (result.user) {
-            console.log('User signed in via redirect:', result.user);
-            // The onAuthStateChanged will handle the rest
-          }
-        } catch (redirectError) {
-          console.log('No redirect result or error:', redirectError);
+        await loadReflections();
+        if (currentUser !== session) return;
+        if (journalLoadFailed && navigator.onLine !== false &&
+            ['unavailable','deadline-exceeded','unauthenticated','aborted'].includes(session.readError)) {
+          status.textContent = 'Reconnecting to your journal…';
+          await new Promise(resolve => setTimeout(resolve, 900));
+          if (currentUser !== session) return;
+          await loadReflections();
         }
-        
-        // Check for existing session with error handling
-        auth.onAuthStateChanged(async (user) => {
-          if (user) {
-            // User is signed in
-            currentUser = {
-              id: user.uid,
-              email: user.email,
-              name: user.displayName,
-              photoURL: user.photoURL,
-              isFirebase: true
-            };
-            console.log('Firebase user signed in:', {
-              uid: user.uid,
-              email: user.email,
-              displayName: user.displayName
-            });
-            
-            // Simple screen change if coming from auth screen
-            const authScreen = document.getElementById('auth-screen');
-            if (authScreen && !authScreen.classList.contains('hidden')) {
-              document.getElementById('auth-screen').classList.add('hidden');
-              document.getElementById('main-screen').classList.remove('hidden');
-              document.getElementById('sign-out-btn').style.display = 'block';
-              
-              // Migrate local data to Firebase first, then load
-              await migrateLocalData();
-              await loadReflections();
-            } else {
-            showMainScreen();
-              
-              // Migrate local data to Firebase first, then load
-              await migrateLocalData();
-              await loadReflections();
-            }
-          } else {
-            // User is signed out
-            console.log('No Firebase user signed in');
-            showAuthScreen();
-          }
-        }, (error) => {
-          console.error('Auth state change error:', error);
-          // Handle sessionStorage errors gracefully
-          if (error.code === 'auth/storage-unsupported' || 
-              error.message.includes('sessionStorage') ||
-              error.message.includes('Unable to process request') ||
-              error.message.includes('missing initial state')) {
-            console.log('SessionStorage issue detected, showing auth screen');
-            showAuthScreen();
-          }
-        });
-      } catch (error) {
-        console.error('Firebase auth initialization error:', error);
-        showAuthScreen();
+      } finally {
+        clearTimeout(slow);
+        if (session === currentUser) {
+          session.loading = false;
+          status.textContent = '';
+          document.getElementById('history-list').setAttribute('aria-busy','false');
+          checkSaveEnabled();
+          refreshHistoryDisplay();
+        }
       }
     }
-    
+
+    function applyAuthState(user) {
+      if (user) return openJournal(user);
+      if (auth.currentUser) return openJournal(auth.currentUser);
+      currentUser = null;
+      reflections = [];
+      journalLoadFailed = false;
+      document.getElementById('journal-status').textContent = '';
+      showAuthScreen();
+    }
+
+    let observedAuth = null;
+    function initFirebaseAuth() {
+      if (observedAuth === auth) return;
+      observedAuth = auth;
+      const fallback = setTimeout(() => {
+        if (auth.currentUser) openJournal(auth.currentUser);
+        else document.getElementById('auth-screen').classList.remove('checking');
+      }, 5000);
+      auth.onAuthStateChanged(user => {
+        clearTimeout(fallback);
+        return applyAuthState(user);
+      }, () => {
+        clearTimeout(fallback);
+        observedAuth = null;
+        if (!auth.currentUser) showAuthScreen();
+        const message = document.getElementById('auth-message');
+        message.textContent = 'Sign-in could not finish. Please try again.';
+        message.style.display = 'block';
+      });
+      // Subscribe before checking redirects. SMS and restored sessions do not
+      // need to wait for a Google redirect result.
+      void handleRedirectResult();
+    }
+
+    function resumeJournal() {
+      const user = auth?.currentUser;
+      if (!user) return;
+      if (currentUser?.id !== user.uid) openJournal(user);
+      else if (journalLoadFailed) refreshSignedInJournal();
+    }
+    window.addEventListener('online', resumeJournal);
+    window.addEventListener('pageshow', event => { if (event.persisted) resumeJournal(); });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') resumeJournal();
+    });
+
     // Wait for DOM and scripts to load
     function startApp() {
-      // Give a little time for scripts to load
-      setTimeout(() => {
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', initializeApp);
-        } else {
-          initializeApp();
-        }
-      }, 100);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeApp, {once:true});
+      } else {
+        initializeApp();
+      }
     }
-    
+
     startApp();
-    
+
     // Set up button click handler - use immediate execution if DOM is ready, otherwise wait
     function setupGoogleSignInButton() {
       const googleBtn = document.getElementById('google-signin-btn');
@@ -5497,31 +5361,8 @@ Need help? Check the console for any error messages.`;
         // Prevent pull-to-refresh
         document.body.style.overscrollBehavior = 'none';
         
-        // Prevent zoom on double tap
-        let lastTouchEnd = 0;
-        document.addEventListener('touchend', function (event) {
-          const now = (new Date()).getTime();
-          if (now - lastTouchEnd <= 300) {
-            event.preventDefault();
-          }
-          lastTouchEnd = now;
-        }, false);
-        
-        // Prevent context menu on long press
-        document.addEventListener('contextmenu', function(e) {
-          e.preventDefault();
-        });
       }
     });
-
-    // Prevent browser back/forward navigation
-    window.addEventListener('popstate', function(event) {
-      // Prevent going back to previous page
-      history.pushState(null, null, location.href);
-    });
-
-    // Push initial state to prevent back navigation
-    history.pushState(null, null, location.href);
   </script>
 </body>
 </html>
