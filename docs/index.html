@@ -1253,8 +1253,7 @@
       background:var(--paper)!important; color:var(--ink)!important;
       font-family:system-ui,sans-serif;
     }
-    .stars,.star,.sun,.floating-plus,#options-menu,#back-to-inspire-btn,
-    body:has(#auth-screen:not(.hidden)) #paper-nav,
+    .stars,.star,.sun,.floating-plus,#options-menu,
     body:has(#auth-screen:not(.hidden)) .wordmark,
     body:has(#history-screen.hidden) .history-tool {display:none!important}
     .header {
@@ -1275,12 +1274,39 @@
     }
     #theme-toggle,#sign-out-btn {margin:0!important;padding:0!important;font-size:13px!important}
     .header svg,#history-screen svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-    #paper-nav {width:100%;display:flex;gap:34px;margin-top:11px;border-bottom:1px solid var(--line)}
-    #paper-nav button {color:var(--muted)!important;border-radius:0;border-bottom:2px solid transparent;padding:8px 0 13px}
-    #paper-nav svg {width:17px}
-    body:has(#main-screen:not(.hidden)) #messages-tab,
-    body:has(#history-screen:not(.hidden)) #notes-tab {
-      border-color:var(--coffee);color:var(--ink)!important;font-weight:650;
+    .theme-dark .note-tools {color-scheme:dark}
+    .notes-heading {display:flex;align-items:center;gap:14px;font:600 14px system-ui;letter-spacing:.02em;color:var(--ink);margin:0 0 16px}
+    .notes-heading::after {content:"";height:1px;background:var(--line);flex:1}
+    .inspiration {display:flex;align-items:center;gap:12px;border-radius:14px;padding:16px 14px 16px 20px;background:color-mix(in srgb,var(--coffee) 7%,var(--paper));margin-bottom:22px;text-align:left}
+    .inspiration #quote {flex:1;min-width:0;color:var(--ink)!important;font:19px/1.45 Georgia,serif!important;letter-spacing:normal!important;word-spacing:normal!important;margin:0;overflow-wrap:anywhere}
+    .inspiration .quote-author {display:block;font:13px/1.4 system-ui!important;margin-top:6px;color:var(--muted)!important}
+    .inspiration button,.note-tools button,.note-actions button {appearance:none;cursor:pointer;color:var(--ink);font:500 14px system-ui;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line);background:var(--wash);border-radius:13px;padding:7px 12px;transition:background .15s,border-color .15s}
+    .inspiration button {border-radius:50%;width:44px;flex:none;padding:0}
+    .note-tools {display:grid;grid-template-columns:1.26fr repeat(3,1fr);gap:9px;margin:12px 0 0}
+    .note-tools button {min-width:0;padding:8px 3px}
+    .note-tools svg,.inspiration svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .note-tools button:nth-child(1) svg {color:light-dark(#976014,#f5c579)}
+    .note-tools button:nth-child(2) svg {color:light-dark(#547245,#b5d2a0)}
+    .note-tools button:nth-child(3) svg {color:light-dark(#46687a,#b2d9ed)}
+    .note-tools button:nth-child(4) svg {color:light-dark(#a04e3e,#efad9d)}
+    .note-tools button:hover,.inspiration button:hover {border-color:var(--coffee);background:color-mix(in srgb,var(--coffee) 8%,var(--wash))}
+    .note-tools button:focus-visible,.inspiration button:focus-visible,.note-actions button:focus-visible {outline:2px solid var(--coffee);outline-offset:2px}
+    .note-tools button[aria-pressed=true] {color:white;background:#994634;border-color:#994634}
+    .note-tools button[aria-pressed=true] svg {color:white}
+    .note-actions {display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:12px}
+    .note-actions #save {color:var(--on-coffee);background:var(--coffee);border:none;border-radius:24px;min-width:120px;padding:8px 22px}
+    .note-actions #save:disabled {opacity:.45;cursor:default}
+    .note-actions [hidden] {display:none}
+    #voice-status {color:var(--muted);font:13px/1.4 system-ui;margin-right:auto}
+    .editing .note-tools {grid-template-columns:repeat(3,1fr)}
+    .editing #prompt-tool {display:none}
+    @media(max-width:540px) {
+      .note-tools {gap:6px}
+      .note-tools button {flex-direction:column;gap:5px;font-size:12px;min-height:66px}
+      .note-actions #save {flex:1}
+      .note-actions #voice-status:empty {display:none}
+      .inspiration {gap:7px;padding:13px}
+      .inspiration #quote {font-size:17px!important}
     }
     body .content {box-sizing:border-box;flex:1 1 0;min-height:0;width:min(680px,calc(100% - 36px));margin:0 auto;padding:24px 0 110px;align-items:center}
     #history-screen {justify-content:flex-start;align-items:stretch;text-align:left}
@@ -1299,12 +1325,10 @@
     #quote,#reflection-question,#auth-screen p {color:var(--ink)!important;background:transparent!important;box-shadow:none;max-width:100%;padding:0;font:21px/1.5 Georgia!important}
     #auth-screen p {font-size:17px!important;margin:8px 0}
     .quote-author {color:var(--muted)!important}
-    #entry-screen .photo-toolbar {flex-wrap:wrap;padding:0!important;justify-content:flex-start!important}
-    #entry-screen .toolbar-button,#main-screen .button,#google-signin-btn {
+    #google-signin-btn {
       background:var(--coffee)!important;color:var(--on-coffee)!important;box-shadow:none!important;min-height:42px;
     }
     #google-signin-btn path {fill:currentColor}
-    #entry-screen .toolbar-button:not(#save) {background:var(--wash)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
     #save:disabled {opacity:.45}
     #history-screen .day,#history-screen article {display:grid;grid-template-columns:100px minmax(0,1fr);align-items:start}
     .day {font:650 15px system-ui;margin:6px 0 20px}
@@ -1325,22 +1349,16 @@
     #entry-screen textarea {height:104px;min-height:84px;margin:0}
     #entry-screen textarea:focus {height:clamp(140px,25dvh,300px)}
     #entry-screen #reflection-question {font:17px/1.45 Georgia!important;margin:0 0 12px}
-    #entry-screen .toolbar-button {padding:7px 11px!important;font-size:13px!important}
-    #entry-screen .photo-toolbar {margin:10px 0 0!important;gap:6px!important}
-    #entry-screen #save {margin-left:auto}
     #entry-screen #cancel-edit[hidden] {display:none!important}
     #entry-screen #entry-date {margin-top:0}
     #entry-screen:not(.editing) #entry-date {display:none}
     #entry-screen:not(.editing) #title:placeholder-shown:not(:focus) {border:0;background:transparent!important;padding:4px 0;font-size:14px}
-    #entry-screen.editing [onclick="newQuestion()"] {display:none!important}
     #entry-screen.editing ~ #history-list .kebab-container {display:none}
     #history-list article p {cursor:pointer}
     #entry-screen #save:disabled {opacity:.45}
     @media(max-width:600px) {
       .wordmark {font-size:28px;gap:1px}
       .sheep {width:45px;height:45px}
-      #paper-nav {gap:0;justify-content:space-between}
-      #paper-nav button {font-size:13px;gap:5px}
       #history-screen .day,#history-screen article {grid-template-columns:70px minmax(0,1fr)}
       .day {font-size:13px}
       article time {font-size:12px}
@@ -1351,7 +1369,6 @@
       .header {gap:1px}
       .wordmark {font-size:24px}
       .header button {min-width:30px}
-      #paper-nav svg {display:none}
       #sign-out-btn {font-size:11px!important}
     }
   </style>
@@ -1436,10 +1453,7 @@
     <div>
       <button id="sign-out-btn" class="button" onclick="window.handleSignOut()" style="background: var(--accent-secondary); padding: 8px 12px; font-size: 0.8rem; display: none;">Sign Out</button>
     </div>
-    <nav id="paper-nav" aria-label="Heartnotes">
-      <button id="messages-tab" onclick="paperTab('main')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 5l9 8 9-8"/></svg>Messages</button>
-      <button id="notes-tab" onclick="paperTab('history')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 5v15"/></svg>All notes</button>
-    </nav>
+
   </div>
 
   <!-- Authentication Screen -->
@@ -1475,14 +1489,9 @@
     <div id="auth-message" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
   </div>
 
-  <!-- Main Screen -->
-  <div id="main-screen" class="content hidden screen-transition">
-    <button id="back-to-inspire-btn" class="button" onclick="goBackToInspire()" style="display: none; margin-bottom: 20px;">← Back to Inspire Me</button>
+  <div hidden>
     <div id="welcome-message" class="prompt" style="display: none; margin-bottom: 20px;"></div>
     <div id="quota-status" class="prompt" style="display: none; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);"></div>
-    <div id="quote" class="prompt" style="word-wrap: break-word; overflow-wrap: break-word; hyphens: none; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: 'kern' 1; letter-spacing: 0.02em; line-height: 1.4;">Loading inspiration...</div>
-    <button class="button" onclick="newQuote()">Another message</button>
-    <button class="button" onclick="paperTab('write')">Write a note</button>
   </div>
   <!-- Authentication screens removed - no signup/login required -->
   <!-- Image Modal -->
@@ -1494,6 +1503,11 @@
 
   <!-- History Screen -->
   <div id="history-screen" class="content hidden">
+    <h1 class="notes-heading">All notes</h1>
+    <div class="inspiration">
+      <blockquote id="quote" aria-live="polite"></blockquote>
+      <button type="button" onclick="newQuote()" aria-label="Another message" title="Another message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button>
+    </div>
     <div id="paper-search" hidden>
       <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
       <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
@@ -1501,27 +1515,20 @@
   <!-- Inline note composer -->
   <div id="entry-screen" class="hidden">
     <h2 id="entry-date"></h2>
-    <div id="reflection-question" class="prompt">What moment today felt like a gift from the universe?</div>
+    <div id="reflection-question" aria-live="polite" class="prompt">What moment today felt like a gift from the universe?</div>
     <input type="text" id="title" aria-label="Note title" placeholder="Title (optional)">
     <textarea id="reflection" aria-label="Note text" placeholder="Write a note…"></textarea>
     <div>
-      <div class="photo-toolbar" style="display: flex; gap: 8px; margin: 15px 0; padding: 12px; background: transparent; justify-content: center; align-items: center;">
-        <button type="button" class="toolbar-button" onclick="newQuestion()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          New prompt
-        </button>
-        <label for="image-input" class="toolbar-button" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Photos
-      </label>
-        <label for="camera-input" class="toolbar-button" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Camera
-        </label>
-        <button type="button" class="toolbar-button" onclick="startVoiceRecognition()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Voice
-        </button>
-        <button type="button" class="toolbar-button" id="save" onclick="saveReflection()" disabled style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: not-allowed; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Save
-        </button>
-        <button type="button" id="cancel-edit" class="toolbar-button" hidden onclick="cancelNoteEdit()">Cancel edit</button>
+      <div class="note-tools" role="group" aria-label="Writing tools">
+        <button type="button" id="prompt-tool" onclick="newQuestion()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c0 6-2 8-8 8 6 0 8 2 8 9 0-7 2-9 8-9-6 0-8-2-8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg><span>New prompt</span></button>
+        <button type="button" id="photos-tool" onclick="document.getElementById('image-input').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 4-5 5 6M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0"/></svg><span>Photos</span></button>
+        <button type="button" id="camera-tool" onclick="document.getElementById('camera-input').click()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h3l2-3h6l2 3h3q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V8q0-2 2-2ZM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><span>Camera</span></button>
+        <button type="button" id="voice-tool" aria-pressed="false" onclick="startVoiceRecognition()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0ZM5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"/></svg><span>Voice</span></button>
+      </div>
+      <div class="note-actions">
+        <span role="status" id="voice-status"></span>
+        <button type="button" id="cancel-edit" hidden onclick="cancelNoteEdit()">Cancel edit</button>
+        <button type="button" id="save" onclick="saveReflection()" disabled>Save</button>
       </div>
       <input type="file" 
              accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,image/heic,image/heif" 
@@ -2199,7 +2206,7 @@
     // Quote rendering helpers
     function formatQuote(q) {
       // Split by common separators before author name (–, —, -) and also last period + space pattern if no dash
-      const dashMatch = q.match(/^(.*?)[\s\u2013\u2014-]+\s([^\-\u2013\u2014].*)$/);
+      const dashMatch = q.match(/^(.*)\s+[–—-]\s+(.+)$/);
       if (dashMatch) return { text: dashMatch[1].trim(), author: dashMatch[2].trim() };
       // Fallback: try last sentence boundary " . Name"
       const periodMatch = q.match(/^(.*?)(?:\.|\!|\?)\s+([^\.\!\?]{2,})$/);
@@ -2249,7 +2256,9 @@
     }
 
     function newQuestion() {
-      document.getElementById('reflection-question').textContent = getRandomQuestion();
+      const prompt = document.getElementById('reflection-question');
+      const choices = journalQuestions.filter(text => text !== prompt.textContent);
+      prompt.textContent = choices[Math.floor(Math.random() * choices.length)] || journalQuestions[0];
     }
 
     function updateDateTime() {
@@ -2292,10 +2301,9 @@
     // Show auth screen
     function showAuthScreen() {
       document.getElementById('auth-screen').classList.remove('hidden');
-      document.getElementById('main-screen').classList.add('hidden');
       document.getElementById('entry-screen').classList.add('hidden');
       document.getElementById('history-screen').classList.add('hidden');
-      
+      if (recognition) recognition.abort();
       document.getElementById("entry-screen").scrollTop = 0;
       // Hide sign out button in header
       document.getElementById('sign-out-btn').style.display = 'none';
@@ -2312,10 +2320,9 @@
 
     function showMainScreen() {
       document.getElementById('auth-screen').classList.add('hidden');
-      document.getElementById('main-screen').classList.remove('hidden');
+      document.getElementById('history-screen').classList.remove('hidden');
       document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
-      
+
       // Show sign out button in header
       document.getElementById('sign-out-btn').style.display = 'block';
       
@@ -2405,7 +2412,7 @@
       to.classList.remove('hidden');
       
       // Show/hide sign out button based on screen
-      if (toScreen === 'main-screen') {
+      if (toScreen === 'history-screen') {
         document.getElementById('sign-out-btn').style.display = 'block';
       } else if (toScreen === 'auth-screen') {
         document.getElementById('sign-out-btn').style.display = 'none';
@@ -2915,7 +2922,7 @@ Need help? Check the console for any error messages.`;
         
         // Hide sign out button and show auth screen
         document.getElementById('sign-out-btn').style.display = 'none';
-        document.getElementById('main-screen').classList.add('hidden');
+        document.getElementById('history-screen').classList.add('hidden');
         document.getElementById('auth-screen').classList.remove('hidden');
         
         // Hide options menu buttons when signed out
@@ -2933,7 +2940,7 @@ Need help? Check the console for any error messages.`;
         reflections = [];
         localStorage.removeItem('reflections');
         document.getElementById('sign-out-btn').style.display = 'none';
-        document.getElementById('main-screen').classList.add('hidden');
+        document.getElementById('history-screen').classList.add('hidden');
         document.getElementById('auth-screen').classList.remove('hidden');
       }
     }
@@ -3469,13 +3476,10 @@ Need help? Check the console for any error messages.`;
       editor.classList.toggle('editing', index !== null);
       document.getElementById('cancel-edit').hidden = index === null;
       document.getElementById('save').textContent = index === null ? 'Save' : 'Save changes';
-      document.getElementById('main-screen').classList.add('hidden');
       document.getElementById('entry-screen').classList.remove('hidden');
       document.getElementById('history-screen').classList.remove('hidden');
       document.getElementById('options-menu').style.display = 'none';
       
-      // Hide the back button when going to entry screen
-      document.getElementById('back-to-inspire-btn').style.display = 'none';
       document.getElementById('title').value = '';
       document.getElementById('reflection').value = '';
       document.getElementById('image-input').value = '';
@@ -3553,57 +3557,15 @@ Need help? Check the console for any error messages.`;
       updateDateTime();
     }
 
-    function goBack(showWelcome = false) {
-      if (recognition) recognition.stop();
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      document.getElementById('main-screen').classList.remove('hidden');
-      editingIndex = null;
-      
-      // Hide the back button when returning to main screen
-      document.getElementById('back-to-inspire-btn').style.display = 'none';
-      
-      // Show welcome message if user just signed up
-      if (showWelcome && user) {
-        const welcomeMessage = document.getElementById('welcome-message');
-        welcomeMessage.textContent = 'Welcome! Your account has been created and you\'re now logged in.';
-        welcomeMessage.style.display = 'block';
-        
-        // Hide welcome message after 5 seconds
-        setTimeout(() => {
-          welcomeMessage.style.display = 'none';
-        }, 5000);
-      }
-    }
-    
-    function goBackToInspire() {
-      // This function is called from the back button on main screen
-      // It's essentially the same as goBack() but more explicit
-      goBack();
-    }
-    
     function goBackToPastReflections() {
       showEntryScreen();
       refreshHistoryDisplay();
     }
 
-    function goToHome() {
-      // Navigate to home page from anywhere in the app
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      document.getElementById('main-screen').classList.remove('hidden');
-      
-      // Hide the back button when going to home
-      document.getElementById('back-to-inspire-btn').style.display = 'none';
-      
-      // Reset any editing state
-      editingIndex = null;
-    }
+    function goToHome() { showHistory(); }
 
     function showHistory() {
-      paperTab('history');
+      document.getElementById('history-screen').scrollTop = 0;
     }
 
     function draftChanged() {
@@ -3615,11 +3577,11 @@ Need help? Check the console for any error messages.`;
     }
 
     function cancelNoteEdit() {
-      if (!isSaving && (!draftChanged() || confirm('Discard unsaved changes?'))) showEntryScreen();
+      if (!recognition && !isSaving && (!draftChanged() || confirm('Discard unsaved changes?'))) showEntryScreen();
     }
 
     function editReflection(index) {
-      if (isSaving) return;
+      if (isSaving || recognition) return;
       if (editingIndex !== index) {
         if (draftChanged() && !confirm('Discard your unsaved changes and edit this note?')) return;
         showEntryScreen(index);
@@ -4048,18 +4010,6 @@ Need help? Check the console for any error messages.`;
       }
     }
 
-
-    function paperTab(target) {
-      if (!isFirebaseUser() || isSaving) return;
-      const messages = target === 'main';
-      if (messages && recognition) recognition.stop();
-      document.getElementById('main-screen').classList.toggle('hidden', !messages);
-      document.getElementById('history-screen').classList.toggle('hidden', messages);
-      if (!messages) {
-        document.getElementById('history-screen').scrollTop = 0;
-        if (target === 'write') document.getElementById('reflection').focus();
-      }
-    }
 
     function paperFilter(type) {
       const box = document.getElementById('paper-search');
@@ -4649,32 +4599,49 @@ Need help? Check the console for any error messages.`;
     }
 
     function startVoiceRecognition() {
-      if (!('SpeechRecognition' in window || 'webkitSpeechRecognition' in window)) {
-        alert('Speech recognition is not supported in your browser. Use Chrome.');
+      const button = document.getElementById('voice-tool');
+      const status = document.getElementById('voice-status');
+      const label = button.querySelector('span');
+      const Engine = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (recognition) {
+        recognition.stop();
         return;
       }
-      recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-      recognition.lang = 'en-US';
-      recognition.interimResults = true;
-      recognition.continuous = true;
-      recognition.onresult = (event) => {
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const res = event.results[i];
-          const chunk = res[0].transcript;
-          if (res.isFinal) {
-            appendSmartSentence(chunk);
-          }
-        }
+      if (!Engine) {
+        status.textContent = 'Voice typing is unavailable here. Try your keyboard microphone.';
+        return;
+      }
+      const session = new Engine();
+      recognition = session;
+      session.lang = 'en-US';
+      session.continuous = true;
+      session.interimResults = false;
+      function finish(message) {
+        if (session !== recognition) return;
+        recognition = null;
+        button.setAttribute('aria-pressed','false');
+        label.textContent = 'Voice';
+        status.textContent = message;
         checkSaveEnabled();
+      }
+      session.onresult = event => {
+        if (session !== recognition) return;
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          if (event.results[i].isFinal) appendSmartSentence(event.results[i][0].transcript);
+        }
       };
-      recognition.onend = () => {
-        // Voice recognition ended, user can now save
-        console.log('Voice recognition ended');
-      };
-      recognition.onerror = () => {
-        console.log('Voice recognition error');
-      };
-      recognition.start();
+      session.onend = () => finish('');
+      session.onerror = event => finish(event.error === 'not-allowed' ?
+        'Microphone access is off.' : 'Voice typing stopped. Tap Voice to retry.');
+      try {
+        session.start();
+        button.setAttribute('aria-pressed','true');
+        label.textContent = 'Stop';
+        status.textContent = 'Listening…';
+        document.getElementById('save').disabled = true;
+      } catch {
+        finish('Could not start voice typing.');
+      }
     }
 
     function stopVoiceRecognition() {
@@ -4703,7 +4670,7 @@ Need help? Check the console for any error messages.`;
       const title = document.getElementById('title').value.trim();
       const hasImages = currentCount > 0;
       
-      if (hasImages) {
+      if (hasImages && !recognition) {
         const saveButton = document.getElementById('save');
         if (saveButton && saveButton.disabled) {
           saveButton.disabled = false;
@@ -4723,7 +4690,7 @@ Need help? Check the console for any error messages.`;
       });
       
       if (saveButton) {
-        saveButton.disabled = !canSaveResult;
+        saveButton.disabled = !!recognition || !canSaveResult;
         console.log('🔧 Save button disabled set to:', !canSaveResult);
       }
       
@@ -4787,7 +4754,7 @@ Need help? Check the console for any error messages.`;
     }
     
     async function saveReflection() {
-      if (!canSave()) return;
+      if (recognition || !canSave()) return;
       if (isSaving) {
         console.log('💾 Save already in progress, ignoring duplicate click');
         return;
@@ -4983,7 +4950,7 @@ Need help? Check the console for any error messages.`;
                 // Additional check to ensure save button is enabled if we have title and images
                 const title = document.getElementById('title').value.trim();
                 const hasImages = Array.isArray(currentImages) && currentImages.length > 0;
-                if (hasImages) {
+                if (hasImages && !recognition) {
                   const saveButton = document.getElementById('save');
                   saveButton.disabled = false;
                   console.log('🔧 Force-enabled save button due to title + images');
@@ -5220,42 +5187,6 @@ Need help? Check the console for any error messages.`;
     document.getElementById('image-input').addEventListener('change', previewImage);
     document.getElementById('camera-input').addEventListener('change', previewImage);
     
-    // Add click listeners for gallery and camera buttons
-    document.querySelector('label[for="image-input"]').addEventListener('click', function(e) {
-      e.preventDefault(); // Prevent default label behavior
-      console.log('Photos button clicked');
-      
-      // Simple approach: create a clean input and trigger it
-      const input = document.createElement('input');
-      input.type = 'file';
-      input.accept = 'image/*';
-      input.style.display = 'none';
-      input.addEventListener('change', previewImage);
-      
-      // Add to DOM and trigger
-      document.body.appendChild(input);
-      input.click();
-      
-      // Clean up
-      setTimeout(() => {
-        if (document.body.contains(input)) {
-          document.body.removeChild(input);
-        }
-      }, 1000);
-    });
-    
-    document.querySelector('label[for="camera-input"]').addEventListener('click', function(e) {
-      e.preventDefault(); // Prevent default label behavior
-      console.log('Camera button clicked');
-      
-      // Ensure the camera input opens camera
-      const cameraInput = document.getElementById('camera-input');
-      cameraInput.setAttribute('capture', 'environment');
-      
-      // Trigger the camera
-      cameraInput.click();
-    });
-
     // Handle redirect authentication result - improved for mobile
     async function handleRedirectResult() {
       try {
