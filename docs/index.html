@@ -1378,7 +1378,12 @@
     #phone-form [hidden] {display:none!important}
     #sms-submit {background:var(--coffee);color:var(--on-coffee);box-shadow:none}
     #sms-reset {display:block;margin:10px auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
-    #sms-status {margin:10px 0}
+    #sms-status {margin:10px 0;color:var(--ink);font:14px/1.45 system-ui}
+    #number-help {display:block;margin:0 auto 12px}
+    #phone-form #sms-submit {min-width:160px;min-height:44px}
+    #history-list .emptyJournal {color:var(--ink);background:var(--wash);padding:18px;border-radius:16px;font:15px/1.6 system-ui}
+    #history-list .emptyJournal button:not(.kebab-item) {display:flex;margin-top:6px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
+    #history-screen {overflow-x:hidden}
     #phone-form small {display:block;color:var(--muted);line-height:1.5}
   </style>
 <style>body,body.theme-sky,body.theme-dark{background:radial-gradient(ellipse 68% 420px at 85% 0,#f2ab802e,transparent 95%),var(--paper)!important;background-attachment:fixed!important}
@@ -1527,8 +1532,9 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       
     </div>
     <form id="phone-form">
-      <label for="phone-number">or use your phone number</label>
-      <input id="phone-number" type="tel" autocomplete="tel" placeholder="+1 555 123 4567" required>
+      <label for="phone-number">or sign in by phone</label>
+      <input id="phone-number" type="tel" autocomplete="tel" aria-describedby="number-help" placeholder="(555) 123-4567" required>
+      <small id="number-help">US or Canada (+1) · 10 digits. Elsewhere, include + and the country code.</small>
       <input id="sms-code" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
       <div id="sms-check"></div>
       <button id="sms-submit" class="button" type="submit">Send code</button>
@@ -1738,6 +1744,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       const submit = byId('sms-submit');
       const reset = byId('sms-reset');
       const status = byId('sms-status');
+      const clearOldStatus = () => {
+        const message = byId('auth-message');
+        if (message) message.style.display = 'none';
+      };
+      phone.onfocus = clearOldStatus;
+      phone.oninput = () => { clearOldStatus(); status.textContent = ''; };
       let pending = null;
       let verifier = null;
 
@@ -1754,14 +1766,17 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       form.onsubmit = async event => {
         event.preventDefault();
         if (submit.disabled) return;
-        const number = phone.value.replace(/[()\s.-]/g, '');
+        clearOldStatus();
+        let number = phone.value.replace(/[()\s.-]/g, '');
+        if (/^[2-9]\d{9}$/.test(number)) number = '+1' + number;
+        else if (/^1[2-9]\d{9}$/.test(number)) number = '+' + number;
         if (!auth) {
           status.textContent = 'Sign-in is loading. Please try again in a moment.';
           return;
         }
-        if (!pending && !/^\+[1-9]\d{6,14}$/.test(number)) {
-          status.textContent = 'Include the country code, starting with +.';
+        if (!pending && (!/^\+[1-9]\d{6,14}$/.test(number) || (number.startsWith('+1') && !/^\+1[2-9]\d{9}$/.test(number)))) {
           phone.focus();
+          status.textContent = 'Enter 10 digits for the US or Canada. For other countries, start with + and the country code.';
           return;
         }
         submit.disabled = reset.disabled = phone.readOnly = true;
@@ -1772,13 +1787,14 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
             restart();
             phone.value = '';
           } else {
+            phone.value = number;
             status.textContent = 'Requesting a code…';
             verifier = new firebase.auth.RecaptchaVerifier('sms-check', {size:'invisible'});
             pending = await auth.signInWithPhoneNumber(number, verifier);
             code.hidden = reset.hidden = false;
             code.required = true;
             submit.textContent = 'Verify code';
-            status.textContent = 'Enter the code from your text message.';
+            status.textContent = 'Enter the six-digit code sent to •••• ' + number.slice(-4) + '.';
             code.focus();
           }
         } catch (error) {
@@ -1789,7 +1805,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
             status.textContent = 'Please wait before trying again.';
           } else {
             status.textContent = pending ? 'Could not verify that code. Try again or request another.' :
-              'Could not send a code. Check your number or use Google sign-in.';
+              'Could not send a code. Check the number and try again. Google may open a different journal.';
           }
         } finally {
           submit.disabled = reset.disabled = false;
@@ -2453,6 +2469,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     // Show auth screen
     function showAuthScreen() {
       album.reset();
+      document.getElementById('auth-message').style.display = 'none';
       document.getElementById('auth-screen').classList.remove('hidden');
       document.getElementById('entry-screen').classList.add('hidden');
       document.getElementById('history-screen').classList.add('hidden');
@@ -3063,6 +3080,11 @@ Need help? Check the console for any error messages.`;
 
     // Handle sign out
     async function handleSignOut() {
+      if (isSaving || recognition) {
+        alert('Finish saving or stop voice typing before switching accounts.');
+        return;
+      }
+      if (draftChanged() && !confirm('Discard your unsaved changes and sign out?')) return;
       try {
         if (currentUser && currentUser.isFirebase && auth) {
           // Firebase sign out - this will clear the session and allow account switching
@@ -4185,7 +4207,22 @@ Need help? Check the console for any error messages.`;
         if (!reflections.length) return;
       }
       if (!reflections || reflections.length === 0) {
-        list.innerHTML = '<p>No reflections yet. Write your first note above.</p>';
+        const notice = document.createElement('div');
+        notice.className = 'emptyJournal';
+        const account = auth?.currentUser;
+        const phoneLogin = account?.providerData?.some(p => p.providerId === 'phone');
+        notice.textContent = phoneLogin
+          ? 'No notes found for the phone number ending in ' + (account.phoneNumber || '').slice(-4) + '. If you used another sign-in before, try it again.'
+          : 'No notes found for this Google account. If you wrote your journal using a phone number, sign in with that number to see it.';
+        const change = document.createElement('button');
+        change.type = 'button';
+        change.textContent = phoneLogin ? 'Switch account' : 'Sign out and use phone';
+        change.onclick = async () => {
+          await handleSignOut();
+          if (!auth.currentUser && !phoneLogin) document.getElementById('phone-number').focus();
+        };
+        notice.append(change);
+        list.append(notice);
         console.log('No reflections to display');
         return;
       }
