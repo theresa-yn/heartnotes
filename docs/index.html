@@ -1267,7 +1267,7 @@
     [data-theme=sky] .sheep {mix-blend-mode:multiply}
     #auth-screen .sheep {width:118px;height:118px}
     #auth-screen .app-title {margin:8px auto}
-    .header button,#history-screen button:not(.kebab-item),#paper-search button {
+    .header button,#history-list button:not(.kebab-item),#paper-search button {
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
       background:transparent!important;color:var(--ink)!important;border:0;
       box-shadow:none!important;padding:0;margin:0;min-height:40px;
@@ -1278,23 +1278,22 @@
     #paper-nav {width:100%;display:flex;gap:34px;margin-top:11px;border-bottom:1px solid var(--line)}
     #paper-nav button {color:var(--muted)!important;border-radius:0;border-bottom:2px solid transparent;padding:8px 0 13px}
     #paper-nav svg {width:17px}
-    body:has(#entry-screen:not(.hidden)) #journal-tab,
     body:has(#main-screen:not(.hidden)) #messages-tab,
     body:has(#history-screen:not(.hidden)) #notes-tab {
       border-color:var(--coffee);color:var(--ink)!important;font-weight:650;
     }
     body .content {box-sizing:border-box;flex:1 1 0;min-height:0;width:min(680px,calc(100% - 36px));margin:0 auto;padding:24px 0 110px;align-items:center}
-    #history-screen,#entry-screen {justify-content:flex-start;align-items:stretch;text-align:left}
+    #history-screen {justify-content:flex-start;align-items:stretch;text-align:left}
     .content>* {flex-shrink:0}
-    #history-screen [hidden] {display:none}
+    #history-screen [hidden],#history-screen article .note-title[hidden] {display:none}
     #history-screen .kebab-dropdown {position:absolute;top:100%;right:0;z-index:3;padding:6px;border-radius:10px;box-shadow:0 4px 18px #0002}
     #paper-search {display:flex;align-items:center;gap:10px;margin-bottom:18px}
-    #history-screen input,#entry-screen input[type=text],#entry-screen textarea {
+    #paper-search input,#entry-screen input[type=text],#entry-screen textarea {
       box-sizing:border-box;width:100%;max-width:none;margin:6px 0;padding:13px 14px;
       background:var(--wash)!important;border:1px solid var(--line);border-radius:12px;
       color:var(--ink)!important;box-shadow:none;font:16px/1.6 'Courier New',monospace;
     }
-    #entry-screen textarea {height:clamp(170px,34dvh,460px);resize:vertical}
+    #entry-screen textarea {resize:vertical}
     #entry-screen ::placeholder {color:var(--muted)}
     #entry-date {font:600 14px system-ui;color:var(--muted)}
     #quote,#reflection-question,#auth-screen p {color:var(--ink)!important;background:transparent!important;box-shadow:none;max-width:100%;padding:0;font:21px/1.5 Georgia!important}
@@ -1322,12 +1321,21 @@
     #history-screen .images button {flex:0 0 100%;scroll-snap-align:start}
     #history-screen .images button:not(:only-child) {flex-basis:82%}
     .images img {width:100%;max-height:430px;object-fit:cover;border-radius:13px}
-    #history-screen #new-note {
-      position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));
-      background:var(--coffee)!important;color:var(--on-coffee)!important;
-      width:min(325px,calc(100% - 40px));height:54px;border-radius:40px;
-      box-shadow:0 5px 18px #4c311c33!important;z-index:5;font-size:16px;
-    }
+    #entry-screen {padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+    #entry-screen textarea {height:104px;min-height:84px;margin:0}
+    #entry-screen textarea:focus {height:clamp(140px,25dvh,300px)}
+    #entry-screen #reflection-question {font:17px/1.45 Georgia!important;margin:0 0 12px}
+    #entry-screen .toolbar-button {padding:7px 11px!important;font-size:13px!important}
+    #entry-screen .photo-toolbar {margin:10px 0 0!important;gap:6px!important}
+    #entry-screen #save {margin-left:auto}
+    #entry-screen #cancel-edit[hidden] {display:none!important}
+    #entry-screen #entry-date {margin-top:0}
+    #entry-screen:not(.editing) #entry-date {display:none}
+    #entry-screen:not(.editing) #title:placeholder-shown:not(:focus) {border:0;background:transparent!important;padding:4px 0;font-size:14px}
+    #entry-screen.editing [onclick="newQuestion()"] {display:none!important}
+    #entry-screen.editing ~ #history-list .kebab-container {display:none}
+    #history-list article p {cursor:pointer}
+    #entry-screen #save:disabled {opacity:.45}
     @media(max-width:600px) {
       .wordmark {font-size:28px;gap:1px}
       .sheep {width:45px;height:45px}
@@ -1419,7 +1427,6 @@
       <button id="sign-out-btn" class="button" onclick="window.handleSignOut()" style="background: var(--accent-secondary); padding: 8px 12px; font-size: 0.8rem; display: none;">Sign Out</button>
     </div>
     <nav id="paper-nav" aria-label="Heartnotes">
-      <button id="journal-tab" onclick="paperTab('entry')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM15 5l4 4M5 15l4 4"/></svg>Journaling</button>
       <button id="messages-tab" onclick="paperTab('main')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 5l9 8 9-8"/></svg>Messages</button>
       <button id="notes-tab" onclick="paperTab('history')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 5v15"/></svg>All notes</button>
     </nav>
@@ -1459,15 +1466,28 @@
     <div id="quota-status" class="prompt" style="display: none; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);"></div>
     <div id="quote" class="prompt" style="word-wrap: break-word; overflow-wrap: break-word; hyphens: none; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: 'kern' 1; letter-spacing: 0.02em; line-height: 1.4;">Loading inspiration...</div>
     <button class="button" onclick="newQuote()">Another message</button>
-    <button class="button" onclick="paperTab('entry')">Write a note</button>
+    <button class="button" onclick="paperTab('write')">Write a note</button>
   </div>
   <!-- Authentication screens removed - no signup/login required -->
-  <!-- Entry Screen -->
-  <div id="entry-screen" class="content hidden">
+  <!-- Image Modal -->
+  <div id="image-modal" class="image-modal">
+    <span class="modal-close" onclick="closeImageModal()">&times;</span>
+    <img id="modal-image" class="modal-content" onclick="closeImageModal()">
+    <div class="modal-info" id="modal-info">Click anywhere to close</div>
+  </div>
+
+  <!-- History Screen -->
+  <div id="history-screen" class="content hidden">
+    <div id="paper-search" hidden>
+      <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
+      <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
+    </div>
+  <!-- Inline note composer -->
+  <div id="entry-screen" class="hidden">
     <h2 id="entry-date"></h2>
     <div id="reflection-question" class="prompt">What moment today felt like a gift from the universe?</div>
-    <input type="text" id="title" aria-label="Note title" placeholder="Title" required>
-    <textarea id="reflection" aria-label="Note text" placeholder="Speak or type your reflections..."></textarea>
+    <input type="text" id="title" aria-label="Note title" placeholder="Title (optional)">
+    <textarea id="reflection" aria-label="Note text" placeholder="Write a note…"></textarea>
     <div>
       <div class="photo-toolbar" style="display: flex; gap: 8px; margin: 15px 0; padding: 12px; background: transparent; justify-content: center; align-items: center;">
         <button type="button" class="toolbar-button" onclick="newQuestion()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
@@ -1485,17 +1505,13 @@
         <button type="button" class="toolbar-button" id="save" onclick="saveReflection()" disabled style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: not-allowed; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
           Save
         </button>
-        <button type="button" class="toolbar-button" onclick="paperTab('history')" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          Back
-        </button>
+        <button type="button" id="cancel-edit" class="toolbar-button" hidden onclick="cancelNoteEdit()">Cancel edit</button>
       </div>
       <input type="file" 
              accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,image/heic,image/heif" 
              id="image-input" 
              multiple
              style="display: none;"
-             webkitdirectory="false"
-             directory="false"
              x-moz-errormessage=""
              data-capture="none"
              data-testid="photos-input">
@@ -1503,10 +1519,7 @@
              accept="image/*" 
              id="camera-input" 
              capture="environment" 
-             multiple="false"
-             style="display: none;"
-             webkitdirectory="false"
-             directory="false">
+             style="display: none;">
       <div id="image-preview-container" style="display: none;">
         <div id="image-loading" style="display: none; text-align: center; padding: 20px; color: var(--text-muted);">
           📸 Loading image...
@@ -1517,24 +1530,10 @@
     </div>
   </div>
 
-  <!-- Image Modal -->
-  <div id="image-modal" class="image-modal">
-    <span class="modal-close" onclick="closeImageModal()">&times;</span>
-    <img id="modal-image" class="modal-content" onclick="closeImageModal()">
-    <div class="modal-info" id="modal-info">Click anywhere to close</div>
-  </div>
-
-  <!-- History Screen -->
-  <div id="history-screen" class="content hidden">
-    <div id="paper-search" hidden>
-      <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
-      <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
-    </div>
     <div id="history-list"></div>
-    <button id="new-note" onclick="paperTab('entry')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM15 5l4 4M5 15l4 4"/></svg>New note</button>
   </div>
   <div id="options-menu" class="options-menu">
-          <button id="start-journaling-btn" onclick="window.showEntryScreen()" style="display: none;">Start Journaling</button>
+          <button id="start-journaling-btn" onclick="window.showEntryScreen()" style="display: none;">Write a note</button>
           <button id="past-reflections-btn" onclick="window.showHistory()" style="display: none;">Past Reflections</button>
           <button id="home-btn" onclick="window.goToHome()" style="display: none;">Home</button>
   </div>
@@ -3331,7 +3330,7 @@ Need help? Check the console for any error messages.`;
           
           // Reset save button
           saveButton.disabled = false;
-          saveButton.textContent = 'Save Reflection';
+          saveButton.textContent = 'Save';
           
           document.getElementById('paper-query').value = '';
           document.getElementById('paper-search').hidden = true;
@@ -3349,7 +3348,7 @@ Need help? Check the console for any error messages.`;
           // Reset save button
           const saveButton = document.getElementById('save');
           saveButton.disabled = false;
-          saveButton.textContent = 'Save Reflection';
+          saveButton.textContent = 'Save';
           
           // Handle specific error types (only show quota when Firestore explicitly reports it)
           let errorMessage = '';
@@ -3379,10 +3378,13 @@ Need help? Check the console for any error messages.`;
 
 
     function showEntryScreen(index = null) {
-      // No authentication required - allow everyone to create reflections
+      const editor = document.getElementById('entry-screen');
+      editor.classList.toggle('editing', index !== null);
+      document.getElementById('cancel-edit').hidden = index === null;
+      document.getElementById('save').textContent = index === null ? 'Save' : 'Save changes';
       document.getElementById('main-screen').classList.add('hidden');
       document.getElementById('entry-screen').classList.remove('hidden');
-      document.getElementById('history-screen').classList.add('hidden');
+      document.getElementById('history-screen').classList.remove('hidden');
       document.getElementById('options-menu').style.display = 'none';
       
       // Hide the back button when going to entry screen
@@ -3397,8 +3399,8 @@ Need help? Check the console for any error messages.`;
       editingIndex = index;
       if (index !== null && reflections[index]) {
         // Editing existing reflection - preserve original date
-        document.getElementById('title').value = reflections[index].title;
-        document.getElementById('reflection').value = reflections[index].reflection;
+        document.getElementById('title').value = reflections[index].title || '';
+        document.getElementById('reflection').value = reflections[index].reflection || '';
         
         // Set the original date from the reflection
         const originalDate = reflections[index].date;
@@ -3410,7 +3412,7 @@ Need help? Check the console for any error messages.`;
           const loading = document.getElementById('image-loading');
         const thumbs = document.getElementById('image-thumbs');
           
-        const imagesArray = reflections[index].images && Array.isArray(reflections[index].images)
+        const imagesArray = Array.isArray(reflections[index].images) && reflections[index].images.length
           ? reflections[index].images
           : (reflections[index].image ? [reflections[index].image] : []);
         if (imagesArray.length > 0) {
@@ -3454,12 +3456,13 @@ Need help? Check the console for any error messages.`;
         };
         const formattedDate = now.toLocaleDateString('en-US', entryOptions);
         document.getElementById('entry-date').textContent = formattedDate;
-        // Show a random question every time the user opens Start Journaling
+        // Refresh the writing prompt for a new note.
         newQuestion();
       }
+      document.getElementById('reflection-question').hidden = index !== null;
       // Ensure save button is properly enabled/disabled
       checkSaveEnabled();
-      document.getElementById('entry-screen').scrollTop = 0;
+      document.getElementById('history-screen').scrollTop = 0;
       updateDateTime();
     }
 
@@ -3494,41 +3497,10 @@ Need help? Check the console for any error messages.`;
     }
     
     function goBackToPastReflections() {
-      // Go back to past reflections page after saving
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('main-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.remove('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      
-      // Show the back button on main screen when viewing history
-      document.getElementById('back-to-inspire-btn').style.display = 'block';
-      
-      // Reset editing state
-      editingIndex = null;
-      
-      // Refresh the history display
+      showEntryScreen();
       refreshHistoryDisplay();
-
-      // Scroll to top to show newest entry
-      try {
-        const list = document.getElementById('history-list');
-        const screen = document.getElementById('history-screen');
-        if (list) list.scrollTop = 0;
-        if (screen) screen.scrollTop = 0;
-        if (typeof window !== 'undefined' && window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-        requestAnimationFrame(() => {
-          const firstItem = list && list.querySelector('.history-item');
-          if (firstItem && typeof firstItem.scrollIntoView === 'function') {
-            firstItem.scrollIntoView({ behavior: 'auto', block: 'start' });
-          }
-        });
-      } catch (e) {
-        // non-critical
-      }
     }
-    
+
     function goToHome() {
       // Navigate to home page from anywhere in the app
       document.getElementById('entry-screen').classList.add('hidden');
@@ -3543,42 +3515,30 @@ Need help? Check the console for any error messages.`;
       editingIndex = null;
     }
 
-    async function showHistory() {
-      // No authentication required - allow everyone to view reflections
-      document.getElementById('main-screen').classList.add('hidden');
-      document.getElementById('entry-screen').classList.add('hidden');
-      document.getElementById('history-screen').classList.remove('hidden');
-      document.getElementById('options-menu').style.display = 'none';
-      
-      // Show the back button on main screen when viewing history
-      document.getElementById('back-to-inspire-btn').style.display = 'block';
-      
-      await loadReflections();
-      refreshHistoryDisplay();
+    function showHistory() {
+      paperTab('history');
+    }
 
-      // Ensure the newest (top) item is visible without manual scrolling
-      try {
-        const list = document.getElementById('history-list');
-        const screen = document.getElementById('history-screen');
-        if (list) list.scrollTop = 0;
-        if (screen) screen.scrollTop = 0;
-        if (typeof window !== 'undefined' && window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-        // Focus first item if present
-        requestAnimationFrame(() => {
-          const firstItem = list && list.querySelector('.history-item');
-          if (firstItem && typeof firstItem.scrollIntoView === 'function') {
-            firstItem.scrollIntoView({ behavior: 'auto', block: 'start' });
-          }
-        });
-      } catch (e) {
-        // non-critical
-      }
+    function draftChanged() {
+      const original = reflections[editingIndex];
+      const photos = original?.images?.length ? original.images : original?.image ? [original.image] : [];
+      return document.getElementById('title').value !== (original?.title || '') ||
+        document.getElementById('reflection').value !== (original?.reflection || '') ||
+        photos.length !== currentImages.length || photos.some((src,i) => currentImages[i] !== src);
+    }
+
+    function cancelNoteEdit() {
+      if (!isSaving && (!draftChanged() || confirm('Discard unsaved changes?'))) showEntryScreen();
     }
 
     function editReflection(index) {
-      showEntryScreen(index);
+      if (isSaving) return;
+      if (editingIndex !== index) {
+        if (draftChanged() && !confirm('Discard your unsaved changes and edit this note?')) return;
+        showEntryScreen(index);
+      }
+      document.getElementById('history-screen').scrollTop = 0;
+      document.getElementById('reflection').focus();
     }
 
     function reviewReflection(index) {
@@ -4004,20 +3964,14 @@ Need help? Check the console for any error messages.`;
 
     function paperTab(target) {
       if (!isFirebaseUser() || isSaving) return;
-      const editor = document.getElementById('entry-screen');
-      if (!editor.classList.contains('hidden')) {
-        if (target === 'entry') return;
-        const original = reflections[editingIndex];
-        const photos = original?.images?.length ? original.images : original?.image ? [original.image] : [];
-        const dirty = document.getElementById('title').value !== (original?.title || '') ||
-          document.getElementById('reflection').value !== (original?.reflection || '') ||
-          photos.length !== currentImages.length || photos.some((img,i) => currentImages[i] !== img);
-        if (dirty && !confirm('Discard unsaved changes?')) return;
-        if (recognition) recognition.stop();
+      const messages = target === 'main';
+      if (messages && recognition) recognition.stop();
+      document.getElementById('main-screen').classList.toggle('hidden', !messages);
+      document.getElementById('history-screen').classList.toggle('hidden', messages);
+      if (!messages) {
+        document.getElementById('history-screen').scrollTop = 0;
+        if (target === 'write') document.getElementById('reflection').focus();
       }
-      if (target === 'entry') showEntryScreen();
-      else if (target === 'main') goToHome();
-      else goBackToPastReflections();
     }
 
     function paperFilter(type) {
@@ -4098,10 +4052,12 @@ Need help? Check the console for any error messages.`;
         menu.lastElementChild.onclick = () => deleteReflection(originalIndex);
         const title = document.createElement('button');
         title.className = 'note-title';
-        title.textContent = item.title || 'Untitled';
+        title.textContent = item.title || '';
+        title.hidden = !item.title;
         title.onclick = () => editReflection(originalIndex);
         const text = document.createElement('p');
         text.textContent = item.reflection || '';
+        text.onclick = () => editReflection(originalIndex);
         body.append(actions,title,text);
         article.append(time,body);
         list.append(article);
@@ -4155,7 +4111,7 @@ Need help? Check the console for any error messages.`;
       }
       
       if (!reflections || reflections.length === 0) {
-        list.innerHTML = '<p>No reflections yet. Start journaling to see them here!</p>';
+        list.innerHTML = '<p>No reflections yet. Write your first note above.</p>';
         console.log('No reflections to display');
         return;
       }
@@ -4660,7 +4616,7 @@ Need help? Check the console for any error messages.`;
       const title = document.getElementById('title').value.trim();
       const hasImages = currentCount > 0;
       
-      if (title && hasImages) {
+      if (hasImages) {
         const saveButton = document.getElementById('save');
         if (saveButton && saveButton.disabled) {
           saveButton.disabled = false;
@@ -4694,7 +4650,7 @@ Need help? Check the console for any error messages.`;
       // Simplified image check - just check if we have any images
       const hasImage = Array.isArray(currentImages) && currentImages.length > 0;
       
-      const canSaveResult = !!(title && (reflection || hasImage));
+      const canSaveResult = !!(reflection || hasImage);
       
       // Debug logging
       console.log('🔍 canSave check:', {
@@ -4744,12 +4700,16 @@ Need help? Check the console for any error messages.`;
     }
     
     async function saveReflection() {
+      if (!canSave()) return;
       if (isSaving) {
         console.log('💾 Save already in progress, ignoring duplicate click');
         return;
       }
       
       isSaving = true;
+      document.getElementById('entry-screen').inert = true;
+      document.getElementById('history-list').inert = true;
+      document.getElementById('save').textContent = 'Saving…';
       console.log('💾 Save button clicked!');
       console.log('💾 Current state:', {
         title: document.getElementById('title').value.trim(),
@@ -4769,6 +4729,10 @@ Need help? Check the console for any error messages.`;
         alert('Error saving reflection: ' + error.message);
       } finally {
         isSaving = false;
+        document.getElementById('entry-screen').inert = false;
+        document.getElementById('history-list').inert = false;
+        document.getElementById('save').textContent = editingIndex === null ? 'Save' : 'Save changes';
+        checkSaveEnabled();
       }
     }
     
@@ -4932,7 +4896,7 @@ Need help? Check the console for any error messages.`;
                 // Additional check to ensure save button is enabled if we have title and images
                 const title = document.getElementById('title').value.trim();
                 const hasImages = Array.isArray(currentImages) && currentImages.length > 0;
-                if (title && hasImages) {
+                if (hasImages) {
                   const saveButton = document.getElementById('save');
                   saveButton.disabled = false;
                   console.log('🔧 Force-enabled save button due to title + images');
