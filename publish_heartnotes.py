@@ -174,7 +174,7 @@ FILES={
 def fingerprint(doc):
     return hashlib.sha256(json.dumps(doc,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 
-def publish():
+def publish(backup_only=False):
     import tempfile
     os.umask(0o077)
     uid,phrase=choose_journal()
@@ -202,6 +202,12 @@ def publish():
     if shutil.which('cloudshell'):
         subprocess.run(['cloudshell','download',str(path)],check=False)
     print('If needed, use Cloud Shell Download with the ZIP path printed above.')
+    if backup_only:
+        print('Backup only. No changes made to the app or journal.')
+        print('Check counts.json, notes and photos in your private ZIP.')
+        if counts['unresolved_image_fields']:
+            print('Warning: some photos could not be extracted. Keep the original records.')
+        return
     if counts['unresolved_image_fields'] or not counts['distinct_embedded_photos']:
         raise SystemExit('Stopped before deployment. Could not verify all expected photos.')
     print('Open the downloaded ZIP. Check the notes and photos, including older entries.')
@@ -242,7 +248,9 @@ def deploy_design():
 
 if __name__=='__main__':
     try:
-        if sys.argv[1:]==['--design-only']:
+        if sys.argv[1:]==['--backup-only']:
+            publish(backup_only=True)
+        elif sys.argv[1:]==['--design-only']:
             publish_after_local_backup()
         elif not sys.argv[1:]:
             publish()
