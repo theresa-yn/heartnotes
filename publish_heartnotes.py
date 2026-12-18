@@ -36,22 +36,30 @@ def normalized(text):
 
 def choose_journal():
     print("Use the email or phone number you personally used to sign in to Heartnotes.")
-    print("Your Firebase project access is used for this read-only lookup. Input is hidden.")
-    identifier=getpass.getpass('Your Heartnotes email or phone with country code: ').strip()
-    if '@' in identifier:
-        key='email'
-        identifier=identifier.casefold()
-    else:
-        key='phoneNumber'
+    print("Your email or phone will be visible here. Do not enter a password. Press Ctrl+C to stop.")
+    while True:
+        identifier=input('Heartnotes email or phone with country code: ').strip()
+        if not identifier:
+            print('Nothing entered yet. Type your email first, then press Enter.')
+            continue
+        if re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+',identifier):
+            key='email'
+            identifier=identifier.casefold()
+            break
         identifier=re.sub(r'[() .-]', '',identifier)
-        if not re.fullmatch(r'\+[1-9][0-9]{6,14}',identifier):
-            raise SystemExit('Enter your own Google email or phone number starting with + and a country code.')
+        if re.fullmatch(r'\+[1-9][0-9]{6,14}',identifier):
+            key='phoneNumber'
+            break
+        print('Please enter a full email such as name@example.com or a phone starting with + and country code.')
     users=post(AUTH,{key:[identifier]}).get('users',[])
     if len(users)!=1 or users[0].get(key,'').casefold()!=identifier:
         raise SystemExit('No matching Heartnotes sign-in. Nothing was published.')
-    confirm=normalized(getpass.getpass('Type at least 12 characters from a note title or text you see in Heartnotes: '))
-    if len(confirm)<12:
-        raise SystemExit('Note check needs 12 or more characters. Nothing was published.')
+    print("Next, copy a short phrase from a note you can see in Heartnotes. It will be invisible while you paste or type it.")
+    while True:
+        confirm=normalized(getpass.getpass('Note title or text (at least 12 characters, hidden): '))
+        if len(confirm)>=12:
+            break
+        print('Please try again with a longer phrase, then press Enter.')
     return users[0]['localId'],confirm
 
 def matches(doc,phrase):
