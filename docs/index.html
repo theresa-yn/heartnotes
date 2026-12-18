@@ -145,6 +145,11 @@
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
   <style>
+    :root { --journal-font: 'Courier New', Courier, monospace; }
+    html, body, button, input, textarea, select, option, dialog, pre, code { font-family:var(--journal-font); }
+    input::placeholder, textarea::placeholder { font-family:inherit; }
+
+
     /* CSS Variables for theming */
     :root {
       /* Dark Theme (default) */
@@ -383,7 +388,7 @@
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", Arial, sans-serif;
+      font-family:var(--journal-font);
       margin: 0;
       padding: 0;
       /* Solid fallback prevents white flash */
@@ -577,7 +582,7 @@
       border-radius: 25px;
       cursor: pointer;
       font-size: 0.9rem;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-family:var(--journal-font);
       font-weight: 400;
       letter-spacing: 1px;
       box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);
@@ -728,7 +733,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       margin: 10px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      font-family:var(--journal-font);
       background: var(--input-bg);
       color: var(--text-primary);
       box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
@@ -1088,7 +1093,7 @@
 
     /* Specific fix for quote text rendering */
     #quote {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI", "Roboto", "Oxygen", "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", Arial, sans-serif !important;
+      font-family:var(--journal-font)!important;
       text-rendering: optimizeLegibility !important;
       -webkit-font-smoothing: antialiased !important;
       -moz-osx-font-smoothing: grayscale !important;
@@ -1129,7 +1134,7 @@
         -webkit-font-smoothing: subpixel-antialiased !important;
         -moz-osx-font-smoothing: auto !important;
         /* Mobile-specific font stack */
-        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", "Roboto", Arial, sans-serif !important;
+        font-family:var(--journal-font)!important;
         /* Ensure proper mobile rendering */
         -webkit-text-size-adjust: 100% !important;
         text-size-adjust: 100% !important;
@@ -1250,7 +1255,7 @@
     }
     html, body, body.theme-sky, body.theme-dark {
       background:var(--paper)!important; color:var(--ink)!important;
-      font-family:system-ui,sans-serif;
+      font-family:var(--journal-font);
     }
     .stars,.star,.sun,.floating-plus,#options-menu,
     body:has(#auth-screen:not(.hidden)) .wordmark,
@@ -1260,7 +1265,7 @@
       background:var(--paper)!important; border:0; box-shadow:none; flex-wrap:wrap;
       width:min(680px,calc(100% - 36px)); margin:auto; gap:4px;
     }
-    .wordmark,.app-title {display:flex;align-items:center;gap:6px;font:bold 38px Georgia;letter-spacing:-2px;margin-right:auto;color:var(--ink)!important}
+    .wordmark,.app-title {display:flex;align-items:center;gap:6px;font:bold 38px var(--journal-font);letter-spacing:-2px;margin-right:auto;color:var(--ink)!important}
     .sheep {width:60px;height:60px;border-radius:50%;object-fit:cover}
     [data-theme=sky] .sheep {mix-blend-mode:multiply}
     #auth-screen .sheep {width:118px;height:118px}
@@ -1269,17 +1274,17 @@
       display:inline-flex;align-items:center;justify-content:center;gap:8px;
       background:transparent!important;color:var(--ink)!important;border:0;
       box-shadow:none!important;padding:0;margin:0;min-height:40px;
-      min-width:34px;cursor:pointer;font:14px system-ui;
+      min-width:34px;cursor:pointer;font:14px var(--journal-font);
     }
     #theme-toggle,#sign-out-btn {margin:0!important;padding:0!important;font-size:13px!important}
     .header svg,#history-screen svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
     .theme-dark .note-tools {color-scheme:dark}
-    .notes-heading {display:flex;align-items:center;gap:14px;font:600 14px system-ui;letter-spacing:.02em;color:var(--ink);margin:0 0 16px}
+    .notes-heading {display:flex;align-items:center;gap:14px;font:600 14px var(--journal-font);letter-spacing:.02em;color:var(--ink);margin:0 0 16px}
     .notes-heading::after {content:"";height:1px;background:var(--line);flex:1}
     .inspiration {display:flex;align-items:center;gap:12px;border-radius:14px;padding:16px 14px 16px 20px;background:color-mix(in srgb,var(--coffee) 7%,var(--paper));margin-bottom:22px;text-align:left}
-    .inspiration #quote {flex:1;min-width:0;color:var(--ink)!important;font:19px/1.45 Georgia,serif!important;letter-spacing:normal!important;word-spacing:normal!important;margin:0;overflow-wrap:anywhere}
-    .inspiration .quote-author {display:block;font:13px/1.4 system-ui!important;margin-top:6px;color:var(--muted)!important}
-    .inspiration button,.note-tools button,.note-actions button {appearance:none;cursor:pointer;color:var(--ink);font:500 14px system-ui;display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line);background:var(--wash);border-radius:13px;padding:7px 12px;transition:background .15s,border-color .15s}
+    .inspiration #quote {flex:1;min-width:0;color:var(--ink)!important;font:19px/1.45 var(--journal-font)!important;letter-spacing:normal!important;word-spacing:normal!important;margin:0;overflow-wrap:anywhere}
+    .inspiration .quote-author {display:block;font:13px/1.4 var(--journal-font)!important;margin-top:6px;color:var(--muted)!important}
+    .inspiration button,.note-tools button,.note-actions button {appearance:none;cursor:pointer;color:var(--ink);font:500 14px var(--journal-font);display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;border:1px solid var(--line);background:var(--wash);border-radius:13px;padding:7px 12px;transition:background .15s,border-color .15s}
     .inspiration button {border-radius:50%;width:44px;flex:none;padding:0}
     .note-tools {display:grid;grid-template-columns:1.26fr repeat(3,1fr);gap:9px;margin:12px 0 0}
     .note-tools button {min-width:0;padding:8px 3px}
@@ -1296,7 +1301,7 @@
     .note-actions #save {color:var(--on-coffee);background:var(--coffee);border:none;border-radius:24px;min-width:120px;padding:8px 22px}
     .note-actions #save:disabled {opacity:.45;cursor:default}
     .note-actions [hidden] {display:none}
-    #voice-status {color:var(--muted);font:13px/1.4 system-ui;margin-right:auto}
+    #voice-status {color:var(--muted);font:13px/1.4 var(--journal-font);margin-right:auto}
     .editing .note-tools {grid-template-columns:repeat(3,1fr)}
     .editing #prompt-tool {display:none}
     @media(max-width:540px) {
@@ -1316,12 +1321,12 @@
     #paper-search input,#entry-screen input[type=text],#entry-screen textarea {
       box-sizing:border-box;width:100%;max-width:none;margin:6px 0;padding:13px 14px;
       background:var(--wash)!important;border:1px solid var(--line);border-radius:12px;
-      color:var(--ink)!important;box-shadow:none;font:16px/1.6 'Courier New',monospace;
+      color:var(--ink)!important;box-shadow:none;font:16px/1.6 var(--journal-font);
     }
     #entry-screen textarea {resize:vertical}
     #entry-screen ::placeholder {color:var(--muted)}
-    #entry-date {font:600 14px system-ui;color:var(--muted)}
-    #quote,#reflection-question,#auth-screen p {color:var(--ink)!important;background:transparent!important;box-shadow:none;max-width:100%;padding:0;font:21px/1.5 Georgia!important}
+    #entry-date {font:600 14px var(--journal-font);color:var(--muted)}
+    #quote,#reflection-question,#auth-screen p {color:var(--ink)!important;background:transparent!important;box-shadow:none;max-width:100%;padding:0;font:21px/1.5 var(--journal-font)!important}
     #auth-screen p {font-size:17px!important;margin:8px 0}
     .quote-author {color:var(--muted)!important}
     #google-signin-btn {
@@ -1330,13 +1335,13 @@
     #google-signin-btn path {fill:currentColor}
     #save:disabled {opacity:.45}
     #history-screen .day,#history-screen article {display:grid;grid-template-columns:100px minmax(0,1fr);align-items:start}
-    .day {font:650 15px system-ui;margin:6px 0 20px}
-    .day span {display:flex;gap:14px;align-items:center;color:var(--muted);font:13px system-ui}
+    .day {font:650 15px var(--journal-font);margin:6px 0 20px}
+    .day span {display:flex;gap:14px;align-items:center;color:var(--muted);font:13px var(--journal-font)}
     .day span:after {content:"";height:1px;background:var(--line);flex:1}
     #history-screen article {margin:0 0 30px;overflow-wrap:anywhere}
-    article time {font:14px system-ui;font-variant-numeric:tabular-nums;color:var(--muted);padding-top:4px}
-    article p {white-space:pre-wrap;user-select:text;font:16px/1.65 'Courier New',monospace;color:var(--ink);margin:6px 0}
-    #history-screen article .note-title {font:bold 20px Georgia;text-align:left;min-height:32px;max-width:calc(100% - 40px)}
+    article time {font:14px var(--journal-font);font-variant-numeric:tabular-nums;color:var(--muted);padding-top:4px}
+    article p {white-space:pre-wrap;user-select:text;font:16px/1.65 var(--journal-font);color:var(--ink);margin:6px 0}
+    #history-screen article .note-title {font:bold 20px var(--journal-font);text-align:left;min-height:32px;max-width:calc(100% - 40px)}
     article .kebab-container {float:right}
     article .kebab-dropdown {background:var(--wash);border-color:var(--line)}
     article .kebab-item {color:var(--ink)}
@@ -1347,7 +1352,7 @@
     #entry-screen {padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:18px}
     #entry-screen textarea {height:104px;min-height:84px;margin:0}
     #entry-screen textarea:focus {height:clamp(140px,25dvh,300px)}
-    #entry-screen #reflection-question {font:17px/1.45 Georgia!important;margin:0 0 12px}
+    #entry-screen #reflection-question {font:17px/1.45 var(--journal-font)!important;margin:0 0 12px}
     #entry-screen #cancel-edit[hidden] {display:none!important}
     #entry-screen #entry-date {margin-top:0}
     #entry-screen:not(.editing) #entry-date {display:none}
@@ -1378,11 +1383,11 @@
     #phone-form [hidden] {display:none!important}
     #sms-submit {background:var(--coffee);color:var(--on-coffee);box-shadow:none}
     #sms-reset {display:block;margin:10px auto;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
-    #journal-status:not(:empty) {padding:10px 12px;background:var(--wash);color:var(--muted);font:14px system-ui;border-radius:12px}
-    #sms-status {margin:10px 0;color:var(--ink);font:14px/1.45 system-ui}
+    #journal-status:not(:empty) {padding:10px 12px;background:var(--wash);color:var(--muted);font:14px var(--journal-font);border-radius:12px}
+    #sms-status {margin:10px 0;color:var(--ink);font:14px/1.45 var(--journal-font)}
     #number-help {display:block;margin:0 auto 12px}
     #phone-form #sms-submit {min-width:160px;min-height:44px}
-    #history-list .emptyJournal {color:var(--ink);background:var(--wash);padding:18px;border-radius:16px;font:15px/1.6 system-ui}
+    #history-list .emptyJournal {color:var(--ink);background:var(--wash);padding:18px;border-radius:16px;font:15px/1.6 var(--journal-font)}
     #history-list .emptyJournal button:not(.kebab-item) {display:flex;margin-top:6px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
     #history-screen {overflow-x:hidden}
     #phone-form small {display:block;color:var(--muted);line-height:1.5}
@@ -1391,10 +1396,10 @@
 body .header{background:transparent!important}
 main{padding-top:18px}
 .landscape{position:relative;padding:12px 0 4px;isolation:isolate}
-.landscape .notes-heading{display:block;font:500 26px/1.25 system-ui;color:var(--ink);letter-spacing:-.04em;margin:0 0 3px}
+.landscape .notes-heading{display:block;font:500 26px/1.25 var(--journal-font);color:var(--ink);letter-spacing:-.04em;margin:0 0 3px}
 .landscape .notes-heading:after{display:none}
 .landscape svg.town,#history-screen svg.town{position:absolute;right:0;bottom:6px;width:min(61%,310px);height:auto;stroke-width:1.35;color:var(--ink);opacity:.8;z-index:-1}
-#shelfOpen,#ribbon button,#album button{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;color:var(--ink);box-shadow:none;padding:0;margin:0;font:14px system-ui;cursor:pointer;min-height:0;letter-spacing:normal}
+#shelfOpen,#ribbon button,#album button{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;color:var(--ink);box-shadow:none;padding:0;margin:0;font:14px var(--journal-font);cursor:pointer;min-height:0;letter-spacing:normal}
 #shelfOpen{height:36px;color:var(--muted);font-size:13px}
 #shelfOpen svg{width:19px}
 #ribbon{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0 18px;border-top:1px solid var(--line)}
@@ -1406,28 +1411,28 @@ main{padding-top:18px}
 #ribbon .resetAlbum{width:100%;aspect-ratio:auto;margin-top:14px;min-height:34px;border-radius:20px;background:#c7885721}
 body .inspiration{position:relative;background:color-mix(in srgb,#d89a68 12%,var(--paper));border-radius:4px 9px 6px 4px;box-shadow:1px 4px 10px #5937120c;margin:6px 3px 22px;padding:18px 14px;transform:rotate(-.55deg)}
 .inspiration:before{content:"";position:absolute;left:9%;top:-7px;width:60px;height:15px;background:#d7bd8c66;transform:rotate(-5deg)}
-body .inspiration #quote{font:16px/1.45 'Courier New',monospace!important}
+body .inspiration #quote{font:16px/1.45 var(--journal-font)!important}
 body .inspiration .quote-author{font-size:12px!important}
-#entry-screen #reflection-question,#editor #reflection-question{font:500 16px/1.45 system-ui!important}
+#entry-screen #reflection-question,#editor #reflection-question{font:500 16px/1.45 var(--journal-font)!important}
 #entry-screen textarea,#editor textarea{border-radius:18px;background:var(--wash)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent);padding:15px}
 body .note-tools button:not([aria-pressed=true]){border-radius:16px;background:color-mix(in srgb,var(--wash) 60%,transparent);border:1px solid var(--line);font-weight:450}
 body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 #history-screen article .images button:not(:only-child){flex:0 0 calc(50% - 4px)}
 #history-screen article .images button:not(:only-child) img{aspect-ratio:4/5}
 #history-screen article .images:has(:nth-child(3)) button{flex:0 0 32%}
-#history-screen article .note-title,.noteTitle{font:600 18px/1.4 system-ui}
+#history-screen article .note-title,.noteTitle{font:600 18px/1.4 var(--journal-font)}
 #album{box-sizing:border-box;margin:auto;width:min(94%,480px);max-height:85dvh;overflow:auto;padding:18px;border-radius:26px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 65px #28140230}
 #album::backdrop{background:#24190f66;backdrop-filter:blur(4px)}
 .albumBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-#albumTitle{font:24px 'Courier New',monospace;margin:0;color:inherit}
+#albumTitle{font:24px var(--journal-font);margin:0;color:inherit}
 #album .albumBar button{min-width:40px;min-height:40px;font-size:24px;border-radius:22px;background:var(--wash)}
 #album .albumBar button:nth-child(2):not(:last-child){font-size:16px;background:none}
 .dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
 .dates small{color:var(--muted);margin:6px 0}
 #album .dates button{position:relative;aspect-ratio:1;border-radius:22%;font-size:13px;overflow:hidden;width:100%}
 #album .dates .written{background:var(--line)}
-#album .written span{position:absolute;right:0;bottom:0;font:10px system-ui;color:white;background:#22190dcc;border-radius:5px;padding:1px 3px}
-.written i{font:22px system-ui;transform:translateY(-3px)}
+#album .written span{position:absolute;right:0;bottom:0;font:10px var(--journal-font);color:white;background:#22190dcc;border-radius:5px;padding:1px 3px}
+.written i{font:22px var(--journal-font);transform:translateY(-3px)}
 #album .todayLink{margin-top:15px;min-height:36px;padding:0 12px;border-radius:15px}
 .books{display:grid;grid-template-columns:1fr 1fr;gap:26px 0;padding-top:10px}
 #album .books button{position:relative;flex-direction:column;gap:20px;width:100%;border-radius:12px}
@@ -1435,9 +1440,23 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 .books button div{position:relative;width:73%;aspect-ratio:3/4;overflow:hidden;border-radius:3px 7px 7px 3px;box-shadow:1px 3px 6px #21150030;background:repeating-linear-gradient(#efc7af 0 19px,#dbad91 20px)}
 .books button:nth-child(even) div{background:repeating-linear-gradient(#b9c6b1 0 19px,#98ac8c 20px)}
 .books button div:after{content:"";position:absolute;inset:0;box-shadow:inset 5px 0 0 #40260720,inset 7px 0 1px #fff3}
-.books span:not(.tile){position:absolute;top:23%;left:10%;width:80%;box-sizing:border-box;padding:6px 2px;font:13px/1.25 'Courier New',monospace;background:#fffbef;color:#382e26;transform:rotate(-4deg);box-shadow:1px 2px 4px #35250e33;border-radius:3px}
+.books span:not(.tile){position:absolute;top:23%;left:10%;width:80%;box-sizing:border-box;padding:6px 2px;font:13px/1.25 var(--journal-font);background:#fffbef;color:#382e26;transform:rotate(-4deg);box-shadow:1px 2px 4px #35250e33;border-radius:3px}
 #album .tile{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media(max-width:480px){body .inspiration #quote{font-size:14px!important}.landscape .notes-heading{font-size:23px}.landscape svg.town,#history-screen svg.town{bottom:11px}.dates{gap:4px}#album{padding:14px}#album .dates button{font-size:12px}}
+
+    .wordmark, .app-title, header strong { letter-spacing:-.055em; text-shadow:none; }
+    #auth-screen .app-title { font-size:clamp(30px,9vw,38px); line-height:1.2; }
+    #auth-screen p { text-wrap:balance; }
+    #phone-form small { line-height:1.5; }
+    #sign-out-btn { letter-spacing:normal; white-space:nowrap; }
+    @media(max-width:540px) {
+      .wordmark, header strong {font-size:clamp(20px,6.2vw,28px)}
+      .note-tools button {letter-spacing:normal;line-height:1.25}
+    }
+    @media(max-width:360px) {
+      .header .sheep {width:36px;height:36px}
+      .note-tools button {font-size:11px}
+    }
 </style></head>
   <body>
     <!-- Elegant Modal System -->
