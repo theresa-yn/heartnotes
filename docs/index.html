@@ -2,13 +2,14 @@
 <html lang="en">
 <head>
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="apple-touch-icon.png">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#0f0f23">
+  <meta name="theme-color" content="#28211d">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="application-name" content="Heartnotes">
   <meta name="apple-mobile-web-app-title" content="Heartnotes">
-  <meta name="msapplication-TileColor" content="#0f0f23">
+  <meta name="msapplication-TileColor" content="#28211d">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-touch-fullscreen" content="yes">
   <meta name="format-detection" content="telephone=no">
@@ -23,9 +24,8 @@
     (function applyEarlyTheme() {
       try {
         var saved = localStorage.getItem('theme');
-        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved || (prefersDark ? 'dark' : 'sky');
-        
+        var theme = saved || 'sky';
+
         // Store theme globally for access by other functions
         window.currentTheme = theme;
         
@@ -40,7 +40,7 @@
         
         var metaTheme = document.querySelector('meta[name="theme-color"]');
         var tileMeta = document.querySelector('meta[name="msapplication-TileColor"]');
-        var color = theme === 'sky' ? '#e0f2fe' : '#0f0f23';
+        var color = theme === 'sky' ? '#f8f4ec' : '#28211d';
         if (metaTheme) metaTheme.setAttribute('content', color);
         if (tileMeta) tileMeta.setAttribute('content', color);
         
@@ -53,18 +53,18 @@
         if (theme === 'sky') {
           setTimeout(function() {
             // Apply sky theme colors
-            document.body.style.backgroundColor = '#e0f2fe';
-            document.body.style.background = 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%)';
+            document.body.style.backgroundColor = '#f8f4ec';
+            document.body.style.background = 'linear-gradient(180deg, #f8f4ec 0%, #bae6fd 50%, #7dd3fc 100%)';
             document.body.style.color = '#0c4a6e';
-            document.documentElement.style.backgroundColor = '#e0f2fe';
+            document.documentElement.style.backgroundColor = '#f8f4ec';
           }, 10);
         } else if (theme === 'dark') {
           setTimeout(function() {
             // Apply dark theme colors
-            document.body.style.backgroundColor = '#0f0f23';
-            document.body.style.background = 'linear-gradient(180deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)';
+            document.body.style.backgroundColor = '#28211d';
+            document.body.style.background = 'linear-gradient(180deg, #28211d 0%, #1a1a2e 50%, #16213e 100%)';
             document.body.style.color = '#ffffff';
-            document.documentElement.style.backgroundColor = '#0f0f23';
+            document.documentElement.style.backgroundColor = '#28211d';
           }, 10);
         }
       } catch (e) {
@@ -86,7 +86,7 @@
     };
     
     window.toggleTheme = function() {
-      var theme = localStorage.getItem('theme') || 'dark';
+      var theme = localStorage.getItem('theme') || 'sky';
       localStorage.setItem('theme', theme === 'dark' ? 'sky' : 'dark');
       location.reload();
     };
@@ -149,7 +149,7 @@
     /* CSS Variables for theming */
     :root {
       /* Dark Theme (default) */
-      --bg-primary: #0f0f23;
+      --bg-primary: #28211d;
       --bg-secondary: #1a1a2e;
       --bg-tertiary: #16213e;
       --text-primary: #ffffff;
@@ -365,7 +365,7 @@
 
     /* Sky Theme */
     [data-theme="sky"] {
-      --bg-primary: #e0f2fe;
+      --bg-primary: #f8f4ec;
       --bg-secondary: #bae6fd;
       --bg-tertiary: #7dd3fc;
       --text-primary: #0c4a6e;
@@ -1239,7 +1239,115 @@
     }
 
   </style>
-  </head>
+    <style>
+    /* Paper journal. Keep the existing sky/dark preference keys. */
+    :root {
+      --paper:#28211d; --ink:#f9efe0; --muted:#cfbdaa; --line:#52453d;
+      --wash:#352c26; --coffee:#efd5b7; --on-coffee:#34261b;
+    }
+    :root[data-theme="sky"] {
+      --paper:#f8f4ec; --ink:#382e26; --muted:#78695c; --line:#ded5c8;
+      --wash:#fffcf6; --coffee:#523c2e; --on-coffee:white;
+    }
+    html, body, body.theme-sky, body.theme-dark {
+      background:var(--paper)!important; color:var(--ink)!important;
+      font-family:system-ui,sans-serif;
+    }
+    .stars,.star,.sun,.floating-plus,#options-menu,#back-to-inspire-btn,
+    body:has(#auth-screen:not(.hidden)) #paper-nav,
+    body:has(#auth-screen:not(.hidden)) .wordmark,
+    body:has(#history-screen.hidden) .history-tool {display:none!important}
+    .header {
+      position:relative; flex:none; padding:max(12px,env(safe-area-inset-top)) 0 0;
+      background:var(--paper)!important; border:0; box-shadow:none; flex-wrap:wrap;
+      width:min(680px,calc(100% - 36px)); margin:auto; gap:4px;
+    }
+    .wordmark,.app-title {display:flex;align-items:center;gap:6px;font:bold 38px Georgia;letter-spacing:-2px;margin-right:auto;color:var(--ink)!important}
+    .sheep {width:60px;height:60px;border-radius:50%;object-fit:cover}
+    [data-theme=sky] .sheep {mix-blend-mode:multiply}
+    #auth-screen .sheep {width:118px;height:118px}
+    #auth-screen .app-title {margin:8px auto}
+    .header button,#history-screen button:not(.kebab-item),#paper-search button {
+      display:inline-flex;align-items:center;justify-content:center;gap:8px;
+      background:transparent!important;color:var(--ink)!important;border:0;
+      box-shadow:none!important;padding:0;margin:0;min-height:40px;
+      min-width:34px;cursor:pointer;font:14px system-ui;
+    }
+    #theme-toggle,#sign-out-btn {margin:0!important;padding:0!important;font-size:13px!important}
+    .header svg,#history-screen svg {width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+    #paper-nav {width:100%;display:flex;gap:34px;margin-top:11px;border-bottom:1px solid var(--line)}
+    #paper-nav button {color:var(--muted)!important;border-radius:0;border-bottom:2px solid transparent;padding:8px 0 13px}
+    #paper-nav svg {width:17px}
+    body:has(#entry-screen:not(.hidden)) #journal-tab,
+    body:has(#main-screen:not(.hidden)) #messages-tab,
+    body:has(#history-screen:not(.hidden)) #notes-tab {
+      border-color:var(--coffee);color:var(--ink)!important;font-weight:650;
+    }
+    body .content {box-sizing:border-box;flex:1 1 0;min-height:0;width:min(680px,calc(100% - 36px));margin:0 auto;padding:24px 0 110px;align-items:center}
+    #history-screen,#entry-screen {justify-content:flex-start;align-items:stretch;text-align:left}
+    .content>* {flex-shrink:0}
+    #history-screen [hidden] {display:none}
+    #history-screen .kebab-dropdown {position:absolute;top:100%;right:0;z-index:3;padding:6px;border-radius:10px;box-shadow:0 4px 18px #0002}
+    #paper-search {display:flex;align-items:center;gap:10px;margin-bottom:18px}
+    #history-screen input,#entry-screen input[type=text],#entry-screen textarea {
+      box-sizing:border-box;width:100%;max-width:none;margin:6px 0;padding:13px 14px;
+      background:var(--wash)!important;border:1px solid var(--line);border-radius:12px;
+      color:var(--ink)!important;box-shadow:none;font:16px/1.6 'Courier New',monospace;
+    }
+    #entry-screen textarea {height:clamp(170px,34dvh,460px);resize:vertical}
+    #entry-screen ::placeholder {color:var(--muted)}
+    #entry-date {font:600 14px system-ui;color:var(--muted)}
+    #quote,#reflection-question,#auth-screen p {color:var(--ink)!important;background:transparent!important;box-shadow:none;max-width:100%;padding:0;font:21px/1.5 Georgia!important}
+    #auth-screen p {font-size:17px!important;margin:8px 0}
+    .quote-author {color:var(--muted)!important}
+    #entry-screen .photo-toolbar {flex-wrap:wrap;padding:0!important;justify-content:flex-start!important}
+    #entry-screen .toolbar-button,#main-screen .button,#google-signin-btn {
+      background:var(--coffee)!important;color:var(--on-coffee)!important;box-shadow:none!important;min-height:42px;
+    }
+    #google-signin-btn path {fill:currentColor}
+    #entry-screen .toolbar-button:not(#save) {background:var(--wash)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+    #save:disabled {opacity:.45}
+    #history-screen .day,#history-screen article {display:grid;grid-template-columns:100px minmax(0,1fr);align-items:start}
+    .day {font:650 15px system-ui;margin:6px 0 20px}
+    .day span {display:flex;gap:14px;align-items:center;color:var(--muted);font:13px system-ui}
+    .day span:after {content:"";height:1px;background:var(--line);flex:1}
+    #history-screen article {margin:0 0 30px;overflow-wrap:anywhere}
+    article time {font:14px system-ui;font-variant-numeric:tabular-nums;color:var(--muted);padding-top:4px}
+    article p {white-space:pre-wrap;user-select:text;font:16px/1.65 'Courier New',monospace;color:var(--ink);margin:6px 0}
+    #history-screen article .note-title {font:bold 20px Georgia;text-align:left;min-height:32px;max-width:calc(100% - 40px)}
+    article .kebab-container {float:right}
+    article .kebab-dropdown {background:var(--wash);border-color:var(--line)}
+    article .kebab-item {color:var(--ink)}
+    article .images {display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin-bottom:10px}
+    #history-screen .images button {flex:0 0 100%;scroll-snap-align:start}
+    #history-screen .images button:not(:only-child) {flex-basis:82%}
+    .images img {width:100%;max-height:430px;object-fit:cover;border-radius:13px}
+    #history-screen #new-note {
+      position:fixed;left:50%;transform:translateX(-50%);bottom:max(22px,env(safe-area-inset-bottom));
+      background:var(--coffee)!important;color:var(--on-coffee)!important;
+      width:min(325px,calc(100% - 40px));height:54px;border-radius:40px;
+      box-shadow:0 5px 18px #4c311c33!important;z-index:5;font-size:16px;
+    }
+    @media(max-width:600px) {
+      .wordmark {font-size:28px;gap:1px}
+      .sheep {width:45px;height:45px}
+      #paper-nav {gap:0;justify-content:space-between}
+      #paper-nav button {font-size:13px;gap:5px}
+      #history-screen .day,#history-screen article {grid-template-columns:70px minmax(0,1fr)}
+      .day {font-size:13px}
+      article time {font-size:12px}
+      article p {font-size:14px}
+      .images img {max-height:340px}
+    }
+    @media(max-width:390px) {
+      .header {gap:1px}
+      .wordmark {font-size:24px}
+      .header button {min-width:30px}
+      #paper-nav svg {display:none}
+      #sign-out-btn {font-size:11px!important}
+    }
+  </style>
+</head>
   <body>
     <!-- Elegant Modal System -->
     <div id="modal-overlay" class="modal-overlay">
@@ -1300,24 +1408,33 @@
   </div>
   
   <div class="header">
+    <div class="wordmark"><img class="sheep" src="apple-touch-icon.png" alt="">heartnotes</div>
+    <button class="history-tool" aria-label="Choose date" onclick="paperFilter('date')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg></button>
+    <button class="history-tool" aria-label="Search notes" onclick="paperFilter('search')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></button>
     <div>
-      <button id="theme-toggle" class="button" onclick="window.toggleTheme()" style="margin-right: 10px; padding: 8px 12px; font-size: 0.8rem;">☀️</button>
+      <button id="theme-toggle" aria-label="Change theme" class="button" onclick="window.toggleTheme()" style="margin-right: 10px; padding: 8px 12px; font-size: 0.8rem;">☀️</button>
       <!-- Authentication removed - automatic sync without signup -->
     </div>
     <div>
       <button id="sign-out-btn" class="button" onclick="window.handleSignOut()" style="background: var(--accent-secondary); padding: 8px 12px; font-size: 0.8rem; display: none;">Sign Out</button>
     </div>
+    <nav id="paper-nav" aria-label="Heartnotes">
+      <button id="journal-tab" onclick="paperTab('entry')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM15 5l4 4M5 15l4 4"/></svg>Journaling</button>
+      <button id="messages-tab" onclick="paperTab('main')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 5l9 8 9-8"/></svg>Messages</button>
+      <button id="notes-tab" onclick="paperTab('history')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4q5-2 9 1 4-3 9-1v15q-5-2-9 1-4-3-9-1zM12 5v15"/></svg>All notes</button>
+    </nav>
   </div>
-  
 
   <!-- Authentication Screen -->
   <div id="auth-screen" class="content screen-transition">
-    <h2 class="app-title">Heartnotes</h2>
+    <img class="sheep" src="apple-touch-icon.png" alt="">
+    <h2 class="app-title">heartnotes</h2>
+    <p>A quiet place for prayer, gratitude, and daily reflection.</p>
     
     <!-- Firebase Auth Options -->
     <div style="text-align: center; margin-top: 30px;">
       <!-- Google Sign In Button -->
-      <button class="button firebase-google-btn" id="google-signin-btn" onclick="window.signInWithGoogle()" style="background: #4285f4; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; padding: 10px 20px; margin: 0 auto; border-radius: 20px; font-weight: 500; box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3); transition: all 0.2s ease;">
+      <button class="button firebase-google-btn" id="google-signin-btn" style="background: #4285f4; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; padding: 10px 20px; margin: 0 auto; border-radius: 20px; font-weight: 500; box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3); transition: all 0.2s ease;">
         <svg width="18" height="18" viewBox="0 0 24 24">
           <path fill="white" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="white" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -1341,21 +1458,20 @@
     <div id="welcome-message" class="prompt" style="display: none; margin-bottom: 20px;"></div>
     <div id="quota-status" class="prompt" style="display: none; margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted);"></div>
     <div id="quote" class="prompt" style="word-wrap: break-word; overflow-wrap: break-word; hyphens: none; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; font-feature-settings: 'kern' 1; letter-spacing: 0.02em; line-height: 1.4;">Loading inspiration...</div>
-    <button class="button" onclick="newQuote()">Inspire Me</button>
-          <h2 class="app-title">Heartnotes</h2>
-      <p>Tap the plus button to start your journey</p>
+    <button class="button" onclick="newQuote()">Another message</button>
+    <button class="button" onclick="paperTab('entry')">Write a note</button>
   </div>
   <!-- Authentication screens removed - no signup/login required -->
   <!-- Entry Screen -->
   <div id="entry-screen" class="content hidden">
     <h2 id="entry-date"></h2>
     <div id="reflection-question" class="prompt">What moment today felt like a gift from the universe?</div>
-    <input type="text" id="title" placeholder="Title">
-    <textarea id="reflection" placeholder="Speak or type your reflections..."></textarea>
+    <input type="text" id="title" aria-label="Note title" placeholder="Title" required>
+    <textarea id="reflection" aria-label="Note text" placeholder="Speak or type your reflections..."></textarea>
     <div>
       <div class="photo-toolbar" style="display: flex; gap: 8px; margin: 15px 0; padding: 12px; background: transparent; justify-content: center; align-items: center;">
         <button type="button" class="toolbar-button" onclick="newQuestion()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
-          New
+          New prompt
         </button>
         <label for="image-input" class="toolbar-button" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
           Photos
@@ -1369,7 +1485,7 @@
         <button type="button" class="toolbar-button" id="save" onclick="saveReflection()" disabled style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: not-allowed; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
           Save
         </button>
-        <button type="button" class="toolbar-button" onclick="goBack()" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
+        <button type="button" class="toolbar-button" onclick="paperTab('history')" style="display: flex; align-items: center; justify-content: center; padding: 8px 16px; border-radius: 25px; background: var(--button-gradient); color: #ffffff; border: none; cursor: pointer; transition: all 0.2s ease; font-size: 0.9rem; font-weight: 400; white-space: nowrap; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.3), 0 0 20px rgba(139, 92, 246, 0.2);">
           Back
         </button>
       </div>
@@ -1410,88 +1526,19 @@
 
   <!-- History Screen -->
   <div id="history-screen" class="content hidden">
-    <h2>Past Reflections</h2>
-    <div id="history-list"></div>
-    <div class="button-group">
-      <button class="button" onclick="goBack()">Back</button>
+    <div id="paper-search" hidden>
+      <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
+      <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
     </div>
+    <div id="history-list"></div>
+    <button id="new-note" onclick="paperTab('entry')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20l5-1L21 7l-4-4L5 15zM15 5l4 4M5 15l4 4"/></svg>New note</button>
   </div>
-  <div class="floating-plus" onclick="window.toggleOptionsMenu()">+</div>
   <div id="options-menu" class="options-menu">
           <button id="start-journaling-btn" onclick="window.showEntryScreen()" style="display: none;">Start Journaling</button>
           <button id="past-reflections-btn" onclick="window.showHistory()" style="display: none;">Past Reflections</button>
           <button id="home-btn" onclick="window.goToHome()" style="display: none;">Home</button>
   </div>
   <script>
-    // CRITICAL: Define ALL button functions FIRST before anything else
-    // This ensures they're available immediately when onclick handlers fire
-    // Use immediate execution - no IIFE needed, just assign directly
-    window.toggleOptionsMenu = function() {
-      try {
-        var menu = document.getElementById('options-menu');
-        if (menu) {
-          var currentDisplay = window.getComputedStyle(menu).display;
-          menu.style.display = (currentDisplay === 'none' || currentDisplay === '') ? 'block' : 'none';
-        } else {
-          alert('Menu not found');
-        }
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('toggleOptionsMenu error:', e);
-      }
-    };
-    
-    window.toggleTheme = function() {
-      try {
-        var currentTheme = localStorage.getItem('theme') || 'dark';
-        var newTheme = currentTheme === 'dark' ? 'sky' : 'dark';
-        localStorage.setItem('theme', newTheme);
-        location.reload();
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('toggleTheme error:', e);
-      }
-    };
-    
-    window.handleSignOut = function() {
-      try {
-        if (confirm('Sign out?')) {
-          localStorage.removeItem('reflections');
-          location.reload();
-        }
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('handleSignOut error:', e);
-      }
-    };
-    
-    window.signInWithGoogle = function() {
-      try {
-        alert('Sign in is loading. Please wait...');
-      } catch(e) {
-        alert('Error: ' + e.message);
-        console.error('signInWithGoogle error:', e);
-      }
-    };
-    
-    // Verify functions are assigned (silent check)
-    if (typeof window.toggleOptionsMenu !== 'function' || 
-        typeof window.toggleTheme !== 'function' || 
-        typeof window.handleSignOut !== 'function' || 
-        typeof window.signInWithGoogle !== 'function') {
-      console.error('❌ CRITICAL: Some functions failed to load!');
-    } else {
-      console.log('✅ All button functions loaded successfully');
-    }
-    
-    // Test that functions work immediately
-    if (typeof window.toggleOptionsMenu !== 'function') {
-      console.error('❌ CRITICAL: toggleOptionsMenu not assigned!');
-    }
-    if (typeof window.toggleTheme !== 'function') {
-      console.error('❌ CRITICAL: toggleTheme not assigned!');
-    }
-    
     // Firebase configuration
     const firebaseConfig = {
       apiKey: "AIzaSyCBKWKwZq8XqECABmuPn5vZ3D8O3hz8Ts0",
@@ -2122,23 +2169,7 @@
     function updateDateTime() {
       const now = new Date();
       
-      // Format date for header - minimalist format
-      const dateOptions = {
-        month: 'short', 
-        day: 'numeric'
-      };
-      const formattedDate = now.toLocaleDateString('en-US', dateOptions);
-      document.getElementById('current-date').textContent = formattedDate;
-      
-      // Format time for header - clean format
-      const timeOptions = { 
-        hour: '2-digit', 
-        minute: '2-digit', 
-        hour12: true 
-      };
-      const formattedTime = now.toLocaleTimeString('en-US', timeOptions);
-      document.getElementById('current-time').textContent = formattedTime;
-      
+      if (editingIndex !== null) return;
       // Format date and time for entry screen
       const entryDateElement = document.getElementById('entry-date');
       if (entryDateElement) {
@@ -2179,6 +2210,7 @@
       document.getElementById('entry-screen').classList.add('hidden');
       document.getElementById('history-screen').classList.add('hidden');
       
+      document.getElementById("entry-screen").scrollTop = 0;
       // Hide sign out button in header
       document.getElementById('sign-out-btn').style.display = 'none';
       
@@ -2187,7 +2219,9 @@
       document.getElementById('past-reflections-btn').style.display = 'none';
       document.getElementById('home-btn').style.display = 'none';
       
-      showLoginForm();
+      document.getElementById('history-list').replaceChildren();
+      document.getElementById('paper-query').value = '';
+      document.getElementById('paper-search').hidden = true;
     }
 
     function showMainScreen() {
@@ -2557,10 +2591,7 @@
         // Load reflections in background
         await loadReflections();
         
-        // Simple instant screen change - no loading overlay
-        document.getElementById('auth-screen').classList.add('hidden');
-        document.getElementById('main-screen').classList.remove('hidden');
-        
+        // The auth observer opens the timeline after loading this account.
       } catch (error) {
         console.error('❌ Google sign-in error (outer catch):', error);
         console.error('Error code:', error.code);
@@ -3282,7 +3313,7 @@ Need help? Check the console for any error messages.`;
           trackDatabaseOperation('writes');
           console.log('💾 Adding new reflection to Firebase array (unshift)');
           console.log('💾 Reflections count before Firebase unshift:', reflections.length);
-            reflections.unshift({ id: docRef.id, ...reflectionData });
+            reflections.unshift({ id: docRef.id, ...reflectionData, createdAt: new Date() });
           console.log('💾 Reflections count after Firebase unshift:', reflections.length);
           console.log('✅ Reflection added successfully with ID:', docRef.id);
         }
@@ -3302,14 +3333,9 @@ Need help? Check the console for any error messages.`;
           saveButton.disabled = false;
           saveButton.textContent = 'Save Reflection';
           
-          // If editing an existing reflection, go back to past reflections page
-          if (editingIndex !== null) {
-            editingIndex = null;
-            goBackToPastReflections();
-          } else {
-          editingIndex = null;
-          goBack();
-          }
+          document.getElementById('paper-query').value = '';
+          document.getElementById('paper-search').hidden = true;
+          goBackToPastReflections();
           return;
         } catch (error) {
           console.error('Error saving to Firebase:', error);
@@ -3433,8 +3459,7 @@ Need help? Check the console for any error messages.`;
       }
       // Ensure save button is properly enabled/disabled
       checkSaveEnabled();
-      document.getElementById('start-voice').disabled = false;
-      newQuestion();
+      document.getElementById('entry-screen').scrollTop = 0;
       updateDateTime();
     }
 
@@ -3977,6 +4002,113 @@ Need help? Check the console for any error messages.`;
     }
 
 
+    function paperTab(target) {
+      if (!isFirebaseUser() || isSaving) return;
+      const editor = document.getElementById('entry-screen');
+      if (!editor.classList.contains('hidden')) {
+        if (target === 'entry') return;
+        const original = reflections[editingIndex];
+        const photos = original?.images?.length ? original.images : original?.image ? [original.image] : [];
+        const dirty = document.getElementById('title').value !== (original?.title || '') ||
+          document.getElementById('reflection').value !== (original?.reflection || '') ||
+          photos.length !== currentImages.length || photos.some((img,i) => currentImages[i] !== img);
+        if (dirty && !confirm('Discard unsaved changes?')) return;
+        if (recognition) recognition.stop();
+      }
+      if (target === 'entry') showEntryScreen();
+      else if (target === 'main') goToHome();
+      else goBackToPastReflections();
+    }
+
+    function paperFilter(type) {
+      const box = document.getElementById('paper-search');
+      const input = document.getElementById('paper-query');
+      box.hidden = !type;
+      input.value = '';
+      if (type) {
+        input.type = type;
+        input.focus();
+        if (type === 'date') {
+          try { input.showPicker?.(); } catch { /* Native date field remains accessible. */ }
+        }
+      }
+      refreshHistoryDisplay();
+    }
+
+    function dayKey(date) {
+      return [date.getFullYear(), date.getMonth()+1, date.getDate()]
+        .map(value => String(value).padStart(2,'0')).join('-');
+    }
+
+    function renderTimeline(list, entries, getTime) {
+      const filter = document.getElementById('paper-query');
+      const query = filter.value.trim().toLowerCase();
+      const today = new Date();
+      const yesterday = new Date();
+      yesterday.setDate(today.getDate()-1);
+      let previous = null;
+      for (const {item, originalIndex} of entries) {
+        const timestamp = getTime(item);
+        const date = timestamp ? new Date(timestamp) : null;
+        const key = date ? dayKey(date) : '';
+        if (query && (filter.type === 'date' ? query !== key :
+            ![item.title,item.reflection].some(value => String(value || '').toLowerCase().includes(query)))) continue;
+        if (previous !== key) {
+          const heading = document.createElement('h2');
+          heading.className = 'day';
+          heading.textContent = !date ? 'Undated' : key === dayKey(today) ? 'Today' :
+            key === dayKey(yesterday) ? 'Yesterday' : date.toLocaleDateString('en-US',{weekday:'short'});
+          const fullDate = document.createElement('span');
+          fullDate.textContent = date?.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) || '';
+          heading.append(fullDate);
+          list.append(heading);
+          previous = key;
+        }
+        const article = document.createElement('article');
+        const time = document.createElement('time');
+        if (date) {
+          time.dateTime = date.toISOString();
+          time.textContent = date.toTimeString().slice(0,5);
+        }
+        const body = document.createElement('div');
+        const photos = item.images?.length && Array.isArray(item.images) ? item.images : item.image ? [item.image] : [];
+        if (photos.length) {
+          const gallery = document.createElement('div');
+          gallery.className = 'images';
+          photos.forEach((src,i) => {
+            const button = document.createElement('button');
+            const img = new Image();
+            img.loading = 'lazy';
+            img.alt = 'Photo ' + (i+1) + ' of ' + photos.length;
+            img.src = src;
+            button.onclick = () => openImageModal(img.src, img.alt);
+            button.append(img);
+            gallery.append(button);
+          });
+          body.append(gallery);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'kebab-container';
+        actions.innerHTML = '<button class="kebab-button" aria-label="Note options">⋯</button>' +
+          '<div class="kebab-dropdown"><button class="kebab-item">Edit</button><button class="kebab-item">Delete</button></div>';
+        const menu = actions.lastElementChild;
+        menu.id = 'kebab-menu-' + originalIndex;
+        actions.firstElementChild.onclick = event => toggleKebabMenu(event,originalIndex);
+        menu.firstElementChild.onclick = () => editReflection(originalIndex);
+        menu.lastElementChild.onclick = () => deleteReflection(originalIndex);
+        const title = document.createElement('button');
+        title.className = 'note-title';
+        title.textContent = item.title || 'Untitled';
+        title.onclick = () => editReflection(originalIndex);
+        const text = document.createElement('p');
+        text.textContent = item.reflection || '';
+        body.append(actions,title,text);
+        article.append(time,body);
+        list.append(article);
+      }
+      if (!list.childElementCount) list.textContent = 'No matching notes.';
+    }
+
     function refreshHistoryDisplay() {
       console.log('Refreshing history display with', reflections.length, 'reflections');
       console.log('Reflections array:', reflections);
@@ -3989,10 +4121,10 @@ Need help? Check the console for any error messages.`;
       
       list.innerHTML = '';
 
-      // Try to restore images from backups if they're missing
+      // Never attach another entry’s index-based backup to a cloud record.
       let restoredImages = 0;
       reflections.forEach((reflection, index) => {
-        if (!reflection.image || reflection.image.length === 0) {
+        if (!isFirebaseUser() && (!reflection.image || reflection.image.length === 0)) {
           // Try to restore from image backups
           const mapping = localStorage.getItem('image_backup_mapping');
           if (mapping) {
@@ -4069,75 +4201,7 @@ Need help? Check the console for any error messages.`;
       const itemsWithOriginalIndex = reflections.map((it, idx) => ({ item: it, originalIndex: idx }));
       itemsWithOriginalIndex.sort((a, b) => getItemTime(b.item) - getItemTime(a.item));
 
-      itemsWithOriginalIndex.forEach(({ item, originalIndex }) => {
-        console.log('Creating display for reflection', originalIndex, ':', item.title);
-        
-        // Format the date and time properly
-        let displayDate = 'No date';
-        if (item.createdAt) {
-          // Handle Firebase timestamp
-          const date = item.createdAt.toDate ? item.createdAt.toDate() : new Date(item.createdAt);
-          displayDate = date.toLocaleString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-          });
-        } else if (item.date) {
-          // Fallback to the date field
-          displayDate = item.date;
-        }
-        
-        // Get all images (from images array or fallback to single image)
-        const allImages = item.images && Array.isArray(item.images) && item.images.length > 0 
-          ? item.images 
-          : (item.image ? [item.image] : []);
-        
-        // Create images HTML
-        const imagesHtml = allImages.length > 0 
-          ? `<div style="display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0;">
-               ${allImages.map(img => `<img src="${img}" style="max-width: 120px; max-height: 120px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); background: transparent !important; object-fit: cover; cursor: pointer; transition: transform 0.2s ease;" onclick="this.style.transform = this.style.transform === 'scale(1.1)' ? 'scale(1)' : 'scale(1.1)'">`).join('')}
-             </div>`
-          : '';
-        
-        // Format reflection text to preserve paragraph breaks
-        const reflectionText = item.reflection || 'No content';
-        const formattedText = reflectionText.replace(/\n/g, '<br>');
-        
-        const div = document.createElement('div');
-        div.className = 'history-item';
-        div.innerHTML = `
-          <h3>${item.title || 'Untitled'}</h3>
-          <div>${formattedText}</div>
-          <small style="color: var(--text-muted); font-size: 0.85rem; margin-top: 8px; display: block;">${displayDate}</small>
-          ${imagesHtml}
-          <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
-            <div class="kebab-container">
-              <button class="kebab-button" onclick="toggleKebabMenu(event, ${originalIndex})" aria-label="More options">⋯</button>
-              <div class="kebab-dropdown" id="kebab-menu-${originalIndex}">
-                <button class="kebab-item" onclick="editReflection(${originalIndex}); closeAllKebabMenus()">Edit</button>
-                <button class="kebab-item" onclick="deleteReflection(${originalIndex}); closeAllKebabMenus()">Delete</button>
-              </div>
-            </div>
-          </div>
-        `;
-        list.appendChild(div);
-      });
-      
-      console.log('History display refreshed with', reflections.length, 'items');
-
-      // Ensure the user sees the newest entries immediately
-      try {
-        list.scrollTop = 0;
-        if (typeof window !== 'undefined' && window.scrollTo) {
-          window.scrollTo({ top: 0, behavior: 'auto' });
-        }
-      } catch (e) {
-        // Non-critical if scrolling fails
-      }
+      renderTimeline(list, itemsWithOriginalIndex, getItemTime);
     }
 
     function closeAllKebabMenus() {
@@ -4455,8 +4519,8 @@ Need help? Check the console for any error messages.`;
     function setThemeMetaColor(theme) {
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       const tileMeta = document.querySelector('meta[name="msapplication-TileColor"]');
-      const darkColor = '#0f0f23';
-      const lightColor = '#e0f2fe';
+      const darkColor = '#28211d';
+      const lightColor = '#f8f4ec';
       const color = theme === 'sky' ? lightColor : darkColor;
       if (metaTheme) metaTheme.setAttribute('content', color);
       if (tileMeta) tileMeta.setAttribute('content', color);
@@ -4480,18 +4544,6 @@ Need help? Check the console for any error messages.`;
       }
       setThemeMetaColor('sky');
       
-      // AGGRESSIVE sky theme color override
-      document.body.style.setProperty('background-color', '#e0f2fe', 'important');
-      document.body.style.setProperty('background', 'linear-gradient(180deg, #e0f2fe 0%, #bae6fd 50%, #7dd3fc 100%)', 'important');
-      document.body.style.setProperty('color', '#0c4a6e', 'important');
-      document.documentElement.style.setProperty('background-color', '#e0f2fe', 'important');
-      
-      // Also override CSS variables
-      document.documentElement.style.setProperty('--bg-primary', '#e0f2fe', 'important');
-      document.documentElement.style.setProperty('--bg-secondary', '#bae6fd', 'important');
-      document.documentElement.style.setProperty('--bg-tertiary', '#7dd3fc', 'important');
-      document.documentElement.style.setProperty('--text-primary', '#0c4a6e', 'important');
-      
       // Sky theme applied
     }
 
@@ -4512,18 +4564,6 @@ Need help? Check the console for any error messages.`;
         }, 500);
       }
       setThemeMetaColor('dark');
-      
-      // AGGRESSIVE dark theme color override
-      document.body.style.setProperty('background-color', '#0f0f23', 'important');
-      document.body.style.setProperty('background', 'linear-gradient(180deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%)', 'important');
-      document.body.style.setProperty('color', '#ffffff', 'important');
-      document.documentElement.style.setProperty('background-color', '#0f0f23', 'important');
-      
-      // Also override any CSS variables that might be interfering
-      document.documentElement.style.setProperty('--bg-primary', '#0f0f23', 'important');
-      document.documentElement.style.setProperty('--bg-secondary', '#1a1a2e', 'important');
-      document.documentElement.style.setProperty('--bg-tertiary', '#16213e', 'important');
-      document.documentElement.style.setProperty('--text-primary', '#ffffff', 'important');
       
       // Dark theme applied
     }
@@ -5182,16 +5222,7 @@ Need help? Check the console for any error messages.`;
           // Load reflections first
           await loadReflections();
           
-          // Hide auth screen and show main screen immediately
-          document.getElementById('auth-screen').classList.add('hidden');
-          document.getElementById('main-screen').classList.remove('hidden');
-          document.getElementById('sign-out-btn').style.display = 'block';
-          
-          // Show options menu buttons
-          document.getElementById('start-journaling-btn').style.display = 'block';
-          document.getElementById('past-reflections-btn').style.display = 'block';
-          document.getElementById('home-btn').style.display = 'block';
-          
+        // The auth observer opens the timeline after loading this account.
           console.log('User signed in successfully via redirect');
         } else {
           // Check if there was an error during redirect
@@ -5311,24 +5342,13 @@ Need help? Check the console for any error messages.`;
               displayName: user.displayName
             });
             
-            // Simple screen change if coming from auth screen
-            const authScreen = document.getElementById('auth-screen');
-            if (authScreen && !authScreen.classList.contains('hidden')) {
-              document.getElementById('auth-screen').classList.add('hidden');
-              document.getElementById('main-screen').classList.remove('hidden');
-              document.getElementById('sign-out-btn').style.display = 'block';
-              
-              // Migrate local data to Firebase first, then load
-              await migrateLocalData();
-              await loadReflections();
-            } else {
+            await migrateLocalData();
+            await loadReflections();
+            if (getCurrentUserId() !== user.uid) return;
             showMainScreen();
-              
-              // Migrate local data to Firebase first, then load
-              await migrateLocalData();
-              await loadReflections();
-            }
+            goBackToPastReflections();
           } else {
+            currentUser = null;
             // User is signed out
             console.log('No Firebase user signed in');
             showAuthScreen();
