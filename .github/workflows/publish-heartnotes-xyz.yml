@@ -1,0 +1,38 @@
+name: Publish Heartnotes paper journal
+on:
+  push:
+    branches: [codex/heartnotes-paper-journal]
+    paths: [.github/workflows/publish-heartnotes-xyz.yml]
+permissions:
+  contents: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the release and hosting destination
+        run: |
+          node --check docs/sw.js
+          node <<'JS'
+          const fs = require('node:fs');
+          const assert = require('node:assert/strict');
+          const { hosting } = require('./firebase.heartnotes-xyz.json');
+          assert.equal(hosting.site, 'heartnotes-xyz');
+          assert.equal(hosting.public, 'docs');
+          const html = fs.readFileSync('docs/index.html','utf8');
+          for (const [,script] of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)) new Function(script);
+          for (const marker of ['phone-form','google-signin-btn','notes-tab','messages-tab','apple-touch-icon.png']) assert(html.includes(marker));
+          assert(!html.includes('journal-tab'));
+          JS
+      - name: Deploy just the requested Hosting site
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: |
+          if [ -z "$FIREBASE_TOKEN" ]; then echo "::error::Firebase deployment credentials are unavailable"; exit 1; fi
+          npx --yes firebase-tools@14 deploy --non-interactive --project spiritual-journey-e3330 --config firebase.heartnotes-xyz.json --only hosting:heartnotes-xyz
