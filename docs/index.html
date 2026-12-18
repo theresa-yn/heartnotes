@@ -1381,7 +1381,58 @@
     #sms-status {margin:10px 0}
     #phone-form small {display:block;color:var(--muted);line-height:1.5}
   </style>
-</head>
+<style>body,body.theme-sky,body.theme-dark{background:radial-gradient(ellipse 68% 420px at 85% 0,#f2ab802e,transparent 95%),var(--paper)!important;background-attachment:fixed!important}
+body .header{background:transparent!important}
+main{padding-top:18px}
+.landscape{position:relative;padding:12px 0 4px;isolation:isolate}
+.landscape .notes-heading{display:block;font:500 26px/1.25 system-ui;color:var(--ink);letter-spacing:-.04em;margin:0 0 3px}
+.landscape .notes-heading:after{display:none}
+.landscape svg.town,#history-screen svg.town{position:absolute;right:0;bottom:6px;width:min(61%,310px);height:auto;stroke-width:1.35;color:var(--ink);opacity:.8;z-index:-1}
+#shelfOpen,#ribbon button,#album button{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:none;border:0;color:var(--ink);box-shadow:none;padding:0;margin:0;font:14px system-ui;cursor:pointer;min-height:0;letter-spacing:normal}
+#shelfOpen{height:36px;color:var(--muted);font-size:13px}
+#shelfOpen svg{width:19px}
+#ribbon{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 0 18px;border-top:1px solid var(--line)}
+#ribbon button{width:min(10%,40px);aspect-ratio:1;border-radius:50%;position:relative;font-size:13px}
+#ribbon button:first-child{width:16%;justify-content:start;aspect-ratio:auto;height:36px;font-weight:600}
+#ribbon .hasNote:after{content:"";position:absolute;bottom:3%;background:#c0774b;width:4px;height:4px;border-radius:50%}
+#ribbon .ring,#album .ring{outline:1.6px dashed var(--ink);outline-offset:1px}
+#ribbon button:hover,#album button:hover,#shelfOpen:hover{background-color:#c7885721}
+#ribbon .resetAlbum{width:100%;aspect-ratio:auto;margin-top:14px;min-height:34px;border-radius:20px;background:#c7885721}
+body .inspiration{position:relative;background:color-mix(in srgb,#d89a68 12%,var(--paper));border-radius:4px 9px 6px 4px;box-shadow:1px 4px 10px #5937120c;margin:6px 3px 22px;padding:18px 14px;transform:rotate(-.55deg)}
+.inspiration:before{content:"";position:absolute;left:9%;top:-7px;width:60px;height:15px;background:#d7bd8c66;transform:rotate(-5deg)}
+body .inspiration #quote{font:16px/1.45 'Courier New',monospace!important}
+body .inspiration .quote-author{font-size:12px!important}
+#entry-screen #reflection-question,#editor #reflection-question{font:500 16px/1.45 system-ui!important}
+#entry-screen textarea,#editor textarea{border-radius:18px;background:var(--wash)!important;border-color:color-mix(in srgb,var(--line) 70%,transparent);padding:15px}
+body .note-tools button:not([aria-pressed=true]){border-radius:16px;background:color-mix(in srgb,var(--wash) 60%,transparent);border:1px solid var(--line);font-weight:450}
+body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
+#history-screen article .images button:not(:only-child){flex:0 0 calc(50% - 4px)}
+#history-screen article .images button:not(:only-child) img{aspect-ratio:4/5}
+#history-screen article .images:has(:nth-child(3)) button{flex:0 0 32%}
+#history-screen article .note-title,.noteTitle{font:600 18px/1.4 system-ui}
+#album{box-sizing:border-box;margin:auto;width:min(94%,480px);max-height:85dvh;overflow:auto;padding:18px;border-radius:26px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 16px 65px #28140230}
+#album::backdrop{background:#24190f66;backdrop-filter:blur(4px)}
+.albumBar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#albumTitle{font:24px 'Courier New',monospace;margin:0;color:inherit}
+#album .albumBar button{min-width:40px;min-height:40px;font-size:24px;border-radius:22px;background:var(--wash)}
+#album .albumBar button:nth-child(2):not(:last-child){font-size:16px;background:none}
+.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.dates small{color:var(--muted);margin:6px 0}
+#album .dates button{position:relative;aspect-ratio:1;border-radius:22%;font-size:13px;overflow:hidden;width:100%}
+#album .dates .written{background:var(--line)}
+#album .written span{position:absolute;right:0;bottom:0;font:10px system-ui;color:white;background:#22190dcc;border-radius:5px;padding:1px 3px}
+.written i{font:22px system-ui;transform:translateY(-3px)}
+#album .todayLink{margin-top:15px;min-height:36px;padding:0 12px;border-radius:15px}
+.books{display:grid;grid-template-columns:1fr 1fr;gap:26px 0;padding-top:10px}
+#album .books button{position:relative;flex-direction:column;gap:20px;width:100%;border-radius:12px}
+.books button:before{content:"";position:absolute;bottom:24px;width:101%;height:10px;background:linear-gradient(#efdbb5 36%,#d9bb89 40%);box-shadow:0 6px 9px #75421d18}
+.books button div{position:relative;width:73%;aspect-ratio:3/4;overflow:hidden;border-radius:3px 7px 7px 3px;box-shadow:1px 3px 6px #21150030;background:repeating-linear-gradient(#efc7af 0 19px,#dbad91 20px)}
+.books button:nth-child(even) div{background:repeating-linear-gradient(#b9c6b1 0 19px,#98ac8c 20px)}
+.books button div:after{content:"";position:absolute;inset:0;box-shadow:inset 5px 0 0 #40260720,inset 7px 0 1px #fff3}
+.books span:not(.tile){position:absolute;top:23%;left:10%;width:80%;box-sizing:border-box;padding:6px 2px;font:13px/1.25 'Courier New',monospace;background:#fffbef;color:#382e26;transform:rotate(-4deg);box-shadow:1px 2px 4px #35250e33;border-radius:3px}
+#album .tile{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media(max-width:480px){body .inspiration #quote{font-size:14px!important}.landscape .notes-heading{font-size:23px}.landscape svg.town,#history-screen svg.town{bottom:11px}.dates{gap:4px}#album{padding:14px}#album .dates button{font-size:12px}}
+</style></head>
   <body>
     <!-- Elegant Modal System -->
     <div id="modal-overlay" class="modal-overlay">
@@ -1443,7 +1494,7 @@
   
   <div class="header">
     <div class="wordmark"><img class="sheep" src="apple-touch-icon.png" alt="">heartnotes</div>
-    <button class="history-tool" aria-label="Choose date" onclick="paperFilter('date')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg></button>
+    <button class="history-tool" aria-label="Choose date" onclick="album.calendar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg></button>
     <button class="history-tool" aria-label="Search notes" onclick="paperFilter('search')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></button>
     <div>
       <button id="theme-toggle" aria-label="Change theme" class="button" onclick="window.toggleTheme()" style="margin-right: 10px; padding: 8px 12px; font-size: 0.8rem;">☀️</button>
@@ -1502,7 +1553,22 @@
 
   <!-- History Screen -->
   <div id="history-screen" class="content hidden">
-    <h1 class="notes-heading">All notes</h1>
+    <div class="landscape">
+<h1 class="notes-heading">All notes</h1>
+<button id="shelfOpen" onclick="album.shelf()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v16H3zM3 8h5M3 16h5M10 5l5-1 5 15-5 1zM12 9l4-1m-1 9 4-1"/></svg>Notebooks</button>
+<svg class="town" viewBox="0 0 330 110" aria-hidden="true">
+<circle cx="205" cy="48" r="27" fill="#eaa076" stroke="none" opacity=".46"/>
+<path d="M2 103Q63 68 123 92T251 89Q292 77 328 91M62 92q78-54 171-17t94 24M32 39q-12-9 8-9 4-20 20-9 11-5 14 7 23 6 4 8zM254 26q-14-6 4-7 9-17 20-2 13-3 13 6zM132 24q7-4 11 2 1-7 10-7m18 13q5-3 8 1 2-5 7-5"/>
+<g fill="var(--paper)">
+<path d="M84 79Q53 72 71 56q-5-14 8-16 13-26 20 2 16 4 8 18 12 16-16 19M271 83q-24-3-10-22-6-12 6-16 10-24 17 4 16 3 7 18 12 14-12 17"/>
+<path d="M119 96l1-28 26-26 28 28-1 27zM174 71l-29-29 49 3 25 27zM174 71l44 1-1 24-44 1zM190 49V34l10 1-1 20z"/>
+<path d="M137 96V81q6-12 13 0l1 15M141 61h9v9h-9zM184 79h9v9h-9zM201 79h9v9h-9zM110 75l35-37 33 32-4 4-29-29-32 35z"/>
+<path d="M94 96q-5-8 7-7 6-12 13 0 9-2 10 7M210 99q-2-13 9-12 8-18 15-5 14-2 12 12"/>
+</g><path d="M86 56l4 40m-12-34 9 8 11-14m176 4 5 35m-13-27 10 7 9-14M69 96q90 6 166 1t92 4M45 96l-2-6m6 6 3-8m249 7 3-6m-7 5-1-7"/>
+</svg></div>
+<div id="ribbon"></div>
+<dialog id="album" aria-labelledby="albumTitle"></dialog>
+
     <div class="inspiration">
       <blockquote id="quote" aria-live="polite"></blockquote>
       <button type="button" onclick="newQuote()" aria-label="Another message" title="Another message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button>
@@ -1560,6 +1626,93 @@
           <button id="home-btn" onclick="window.goToHome()" style="display: none;">Home</button>
   </div>
   <script>
+    const album = (() => {
+ const el=id=>document.getElementById(id), dialog=el('album'), strip=el('ribbon');
+ let rows=[], selected='';
+ const key=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(v=>String(v).padStart(2,'0')).join('-');
+ const asDate=k=>new Date(k.slice(0,7)+'-01T12:00:00');
+ const label=d=>d.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+ function add(parent,tag,text,action,aria){
+   const b=document.createElement(tag);
+   b.textContent=text;
+   if(action){b.type='button';b.onclick=action}
+   if(aria)b.setAttribute('aria-label',aria);
+   parent.append(b);return b;
+ }
+ const btn=(p,...args)=>add(p,'button',...args);
+ function choose(k){
+   selected=k;
+   if(dialog.open)dialog.close();
+   paperFilter();
+   document.querySelector('#history-list, #feed')?.scrollIntoView?.({block:'start'});
+ }
+ function header(title){
+   dialog.replaceChildren();
+   const bar=add(dialog,'div','');bar.className='albumBar';
+   add(bar,'h2',title).id='albumTitle';
+   btn(bar,'×',()=>dialog.close(),'Close');
+   if(!dialog.open)dialog.showModal();
+   return bar;
+ }
+ function tile(b,r){
+   if(r?.thumb){const pic=r.thumb();pic.className+=' tile';b.prepend(pic)}
+ }
+ function calendar(d=asDate(selected||key(new Date()))){
+   header('Revisit');
+   const bar=add(dialog,'div','');bar.className='albumBar';
+   const move=n=>calendar(new Date(d.getFullYear(),d.getMonth()+n,1));
+   btn(bar,'‹',()=>move(-1),'Previous month');
+   btn(bar,label(d),()=>choose(key(d).slice(0,7)),'Show notes for '+label(d));
+   btn(bar,'›',()=>move(1),'Next month');
+   const grid=add(dialog,'div','');grid.className='dates';
+   for(const t of 'SMTWTFS')add(grid,'small',t);
+   const map=new Map();
+   for(const r of rows)if(!map.has(r.k)||!map.get(r.k).thumb)map.set(r.k,r);
+   const first=asDate(key(d));
+   for(let i=0;i<first.getDay();i++)add(grid,'span','');
+   for(let a=first;a.getMonth()===d.getMonth();a.setDate(a.getDate()+1)){
+     const k=key(a), r=map.get(k);
+     const b=btn(grid,'',()=>choose(k),a.toDateString()+(r?' with notes':''));
+     if(r){b.className='written';tile(b,r);if(!r.thumb)add(b,'i','≡')}
+     add(b,'span',a.getDate());
+     if(k===(selected||key(new Date())))b.classList.add('ring');
+   }
+   btn(dialog,'Today',()=>calendar(new Date())).className='todayLink';
+ }
+ function shelf(){
+   header('Notebooks');
+   const months=new Map();
+   for(const row of rows){
+     if(!row.k)continue;
+     const k=row.k.slice(0,7);
+     if(!months.has(k))months.set(k,[]);
+     months.get(k).push(row);
+   }
+   if(!months.size)add(dialog,'p','Your first dated note will start a monthly notebook.');
+   const grid=add(dialog,'div','');grid.className='books';
+   for(const k of [...months.keys()].sort().reverse()){
+     const group=months.get(k), b=btn(grid,'',()=>choose(k));
+     const cover=add(b,'div','');tile(cover,group.find(r=>r.thumb));
+     add(cover,'span',label(asDate(k)));add(b,'small',group.length+(group.length===1?' note':' notes'));
+   }
+ }
+ function update(all){
+   rows=all;strip.replaceChildren();
+   const d=selected.length===7?new Date(selected+'-07T12:00:00'):selected?new Date(selected+'T12:00:00'):new Date();
+   btn(strip,d.toLocaleDateString('en-US',{month:'short'})+' ⌄',()=>calendar(d),'Open photo calendar');
+   const days=new Set(rows.map(r=>r.k));
+   for(let i=6;i>=0;i--){
+     const a=new Date(d);a.setDate(a.getDate()-i);const k=key(a);
+     const b=btn(strip,a.getDate(),()=>choose(k===selected?'':k),a.toDateString());
+     if(k===(selected||key(new Date())))b.className='ring';
+     if(days.has(k))b.classList.add('hasNote');
+   }
+   if(selected)btn(strip,(selected.length===7?label(d):d.toDateString())+'  ×',()=>choose(''),'Show all notes').className='resetAlbum';
+ }
+ function reset(){rows=[];selected='';if(dialog.open)dialog.close();dialog.replaceChildren();strip.replaceChildren()}
+ return {update,calendar,shelf,reset,match:k=>!selected||k.startsWith(selected),clear:()=>{selected=''}};
+})();
+
     // Firebase configuration
     const firebaseConfig = {
       apiKey: "AIzaSyCBKWKwZq8XqECABmuPn5vZ3D8O3hz8Ts0",
@@ -2299,6 +2452,7 @@
 
     // Show auth screen
     function showAuthScreen() {
+      album.reset();
       document.getElementById('auth-screen').classList.remove('hidden');
       document.getElementById('entry-screen').classList.add('hidden');
       document.getElementById('history-screen').classList.add('hidden');
@@ -2313,7 +2467,7 @@
       document.getElementById('home-btn').style.display = 'none';
       
       document.getElementById('history-list').replaceChildren();
-      document.getElementById('paper-query').value = '';
+      album.clear(); document.getElementById('paper-query').value = '';
       document.getElementById('paper-search').hidden = true;
     }
 
@@ -3286,7 +3440,7 @@ Need help? Check the console for any error messages.`;
           saveButton.disabled = false;
           saveButton.textContent = 'Save';
           
-          document.getElementById('paper-query').value = '';
+          album.clear(); document.getElementById('paper-query').value = '';
           document.getElementById('paper-search').hidden = true;
           goBackToPastReflections();
           return;
@@ -3892,6 +4046,13 @@ Need help? Check the console for any error messages.`;
     }
 
     function renderTimeline(list, entries, getTime) {
+      album.update(entries.map(({item})=>{
+        const t=getTime(item);
+        const src=(Array.isArray(item.images) && item.images[0]) || item.image;
+        return {k:t ? dayKey(new Date(t)) : '',thumb:src?()=>{
+          const img=new Image();img.loading='lazy';img.alt='';img.src=src;return img;
+        }:null};
+      }));
       const filter = document.getElementById('paper-query');
       const query = filter.value.trim().toLowerCase();
       const today = new Date();
@@ -3902,6 +4063,7 @@ Need help? Check the console for any error messages.`;
         const timestamp = getTime(item);
         const date = timestamp ? new Date(timestamp) : null;
         const key = date ? dayKey(date) : '';
+        if (!album.match(key)) continue;
         if (query && (filter.type === 'date' ? query !== key :
             ![item.title,item.reflection].some(value => String(value || '').toLowerCase().includes(query)))) continue;
         if (previous !== key) {
@@ -3973,6 +4135,7 @@ Need help? Check the console for any error messages.`;
       }
       
       list.innerHTML = '';
+      if (!reflections.length) album.update([]);
 
       // Never attach another entry’s index-based backup to a cloud record.
       let restoredImages = 0;
