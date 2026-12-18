@@ -93,7 +93,6 @@
     
     window.handleSignOut = function() {
       if (confirm('Sign out?')) {
-        localStorage.removeItem('reflections');
         location.reload();
       }
     };
@@ -2917,7 +2916,6 @@ Need help? Check the console for any error messages.`;
         }
         
         // Preserve local journals; only sign out the user
-        backupReflections();
         currentUser = null;
         
         // Hide sign out button and show auth screen
@@ -2938,7 +2936,6 @@ Need help? Check the console for any error messages.`;
         // Force sign out even if there's an error
         currentUser = null;
         reflections = [];
-        localStorage.removeItem('reflections');
         document.getElementById('sign-out-btn').style.display = 'none';
         document.getElementById('history-screen').classList.add('hidden');
         document.getElementById('auth-screen').classList.remove('hidden');
@@ -3092,82 +3089,8 @@ Need help? Check the console for any error messages.`;
     }
 
     // Migrate existing local data to user account
-    async function migrateLocalData() {
-      if (!currentUser) {
-        console.log('No user logged in for migration');
-          return;
-        }
-
-      try {
-        // Check for existing local reflections
-        const localReflections = localStorage.getItem('reflections');
-        if (!localReflections) {
-          console.log('No local data to migrate');
-          return;
-        }
-
-        const localData = JSON.parse(localReflections);
-        if (localData.length === 0) {
-          console.log('No local reflections to migrate');
-          return;
-        }
-
-        console.log('Migrating', localData.length, 'local reflections to Firebase');
-        
-        // Show user that migration is happening
-        if (localData.length > 0) {
-          alert(`🔄 Syncing to Cloud Storage\n\nMigrating ${localData.length} journals to Firebase cloud storage...\n\nThis may take a moment. Your data is safe!`);
-        }
-
-        // Upload each local reflection to Firebase
-        for (const reflection of localData) {
-          const reflectionData = {
-            userId: getCurrentUserId(), // Add userId for Firebase
-            title: reflection.title,
-            reflection: reflection.reflection,
-            date: reflection.date,
-            image: reflection.image,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp() // Use proper Firebase timestamp
-          };
-
-          try {
-            await db.collection('reflections').add(reflectionData);
-            console.log('Successfully migrated reflection:', reflection.title);
-          } catch (error) {
-            console.error('Error migrating reflection:', error);
-          }
-        }
-
-        // Reload reflections from database
-        await loadReflections();
-        console.log('Data migration completed');
-        
-        // Clear localStorage to free up space now that data is in Firebase
-        try {
-          // Keep only essential data, clear the rest
-          const keysToKeep = ['offline_cache', 'theme', 'lastQuotaError'];
-          const keysToRemove = [];
-          
-          for (let i = 0; i < localStorage.length; i++) {
-            const key = localStorage.key(i);
-            if (key && !keysToKeep.includes(key) && !key.startsWith('image_backup_')) {
-              keysToRemove.push(key);
-            }
-          }
-          
-          keysToRemove.forEach(key => localStorage.removeItem(key));
-          console.log(`Cleared ${keysToRemove.length} localStorage keys to free up space`);
-        } catch (e) {
-          console.warn('Could not clear localStorage:', e);
-        }
-        
-        // Show success message
-        alert(`✅ Cloud Sync Complete!\n\nSuccessfully migrated ${localData.length} journals to Firebase cloud storage.\n\n• Your journals are now safely stored in the cloud\n• No more storage quota issues\n• Access your journals from any device\n• Your data is automatically backed up\n• Browser storage has been cleared to free up space`);
-
-      } catch (err) {
-        console.error('Error during data migration:', err);
-      }
-    }
+    // Local journals and queued deletions must never be applied automatically at sign-in.
+    let journalLoadFailed = false;
 
     async function loadReflections() {
       if (!currentUser) {
@@ -3247,92 +3170,29 @@ Need help? Check the console for any error messages.`;
         try {
           const snapshot = await db.collection('reflections')
             .where('userId', '==', userId)
-            .orderBy('createdAt', 'desc')
             .get();
           
           trackDatabaseOperation('reads');
           
+          if (getCurrentUserId() !== userId) return;
+          journalLoadFailed = false;
           reflections = snapshot.docs.map(doc => ({
-            id: doc.id,
-            ...doc.data()
+            ...doc.data(),
+            id: doc.id
           }));
           
           console.log('Loaded', reflections.length, 'reflections from Firebase');
           
-          // For Firebase users, only keep minimal data in localStorage for offline access
-          // Don't save full reflections to avoid quota issues
-          try {
-            // Only save a minimal offline cache (last 3 reflections without images)
-            const offlineCache = reflections.slice(0, 3).map(reflection => ({
-              id: reflection.id,
-              title: reflection.title,
-              date: reflection.date,
-              // Don't include images or full text to save space
-            }));
-            localStorage.setItem('offline_cache', JSON.stringify(offlineCache));
-            console.log('Created minimal offline cache');
-          } catch (e) {
-            console.warn('Could not create offline cache:', e);
-            // Don't show error to user - Firebase is primary storage
-          }
+          // Do not overwrite local backups with a partial cache or another user's data.
           return;
         } catch (error) {
-          console.error('Error loading Firebase reflections:', error);
-          console.error('Error details:', {
-            code: error.code,
-            message: error.message,
-            userId: getCurrentUserId()
-          });
-          
-          // Decide how to surface this error
-          const isExplicitFirestoreQuota = error && (error.code === 'resource-exhausted' || error.code === 'permission-denied:RESOURCE_EXHAUSTED');
-          const browserMsg = (error && (error.message || error.name || '')).toLowerCase();
-          const isBrowserStorageQuota = !isExplicitFirestoreQuota && browserMsg.includes('quota');
-
-          if (isExplicitFirestoreQuota) {
-            // Store quota error timestamp only for explicit Firestore quota errors
-            localStorage.setItem('lastQuotaError', Date.now().toString());
-            alert(`📊 Firebase Quota Exceeded\n\nYour Firebase quota has been reached.\n\n✅ Your journals are saved locally and will sync when quota resets.`);
-          } else if (error.code === 'permission-denied') {
-            alert(`🔒 Permission Denied\n\nThere's an issue with database permissions.\n\n✅ Your journals are saved locally and will sync when fixed.`);
-          } else if (error.code === 'unavailable') {
-            alert(`🌐 Service Unavailable\n\nFirebase is temporarily unavailable.\n\n✅ Your journals are saved locally and will sync when service returns.`);
-          } else if (!isBrowserStorageQuota) {
-            // Only show a generic connection alert if this is NOT a local browser storage quota
-            alert(`⚠️ Connection Error\n\nError: ${error.message}\n\n✅ Your journals are saved locally and will sync when connection is restored.`);
-          } else {
-            console.warn('Local browser storage quota issue while loading. Falling back to existing local data.');
-          }
-          
-          // Fallback to local backups/localStorage
-          let localReflections = localStorage.getItem('reflections');
-          if (!localReflections) {
-            const backup = localStorage.getItem('reflections_backup');
-            if (backup) {
-              try {
-                const parsed = JSON.parse(backup);
-                if (parsed && Array.isArray(parsed.reflections)) {
-                  reflections = parsed.reflections;
-                  console.log('Restored from backup with', reflections.length, 'reflections');
-                  saveReflectionsToLocalStorageSafely();
-                  return;
-                }
-              } catch (e) {
-                console.warn('Failed to parse backup:', e);
-              }
-            }
-          }
-          if (localReflections) {
-            reflections = JSON.parse(localReflections);
-            console.log('Using localStorage fallback with', reflections.length, 'reflections');
-          } else {
-            reflections = [];
-            console.log('No local data available');
-          }
+          if (getCurrentUserId() !== userId) return;
+          journalLoadFailed = true;
+          console.warn('Heartnotes could not read the journal.', error.code);
           return;
         }
       }
-        
+
       // Fallback for non-Firebase users (should not happen in current setup)
       console.log('No Firebase user detected, showing empty reflections');
       reflections = [];
@@ -4147,6 +4007,20 @@ Need help? Check the console for any error messages.`;
         saveReflectionsToLocalStorageSafely();
       }
       
+      if (journalLoadFailed) {
+        const warning = document.createElement('p');
+        warning.textContent = 'Could not refresh your notes. Your list may be incomplete.';
+        const retry = document.createElement('button');
+        retry.textContent = 'Try again';
+        retry.onclick = async () => {
+          if (editingIndex !== null || isSaving) return;
+          retry.disabled = true;
+          await loadReflections();
+          refreshHistoryDisplay();
+        };
+        list.append(warning,retry);
+        if (!reflections.length) return;
+      }
       if (!reflections || reflections.length === 0) {
         list.innerHTML = '<p>No reflections yet. Write your first note above.</p>';
         console.log('No reflections to display');
@@ -5279,8 +5153,7 @@ Need help? Check the console for any error messages.`;
       setInterval(updateDateTime, 1000);
       updateDateTime();
       
-      // Auto-retry any failed deletions
-      await autoRetryFailedDeletions();
+      // Never retry deletions from an earlier session on startup.
       
       // Check quota status
       checkQuotaStatus();
@@ -5324,7 +5197,7 @@ Need help? Check the console for any error messages.`;
               displayName: user.displayName
             });
             
-            await migrateLocalData();
+            reflections = [];
             await loadReflections();
             if (getCurrentUserId() !== user.uid) return;
             showMainScreen();
