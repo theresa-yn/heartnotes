@@ -1369,6 +1369,9 @@
       -webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important
     }
     #auth-screen #auth-message {color:var(--ink)!important;background:var(--wash)!important;border:0!important}
+    #sms-check {display:flex;justify-content:center}
+    #sms-check:not(:empty) {margin-bottom:10px}
+    #sms-resend {display:block;margin:10px auto;color:var(--ink);background:none;border:none;text-decoration:underline;min-height:40px}
     #sms-code {text-align:center;letter-spacing:.18em}
     #sms-code::placeholder {letter-spacing:normal}
     #phone-form {width:min(325px,100%);margin:18px auto;font-size:14px}
@@ -1547,11 +1550,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     <form id="phone-form">
       <label for="phone-number">or sign in by phone</label>
       <input id="phone-number" type="tel" autocomplete="tel" aria-describedby="number-help" placeholder="(555) 123-4567" required>
-      <small id="number-help">US or Canada (+1) · 10 digits. Elsewhere, include + and the country code.</small>
+      <small id="number-help">Enter 10 digits for US mobile numbers. SMS availability depends on region.</small>
       <input id="sms-code" enterkeyhint="done" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
       <div id="sms-check"></div>
       <button id="sms-submit" class="button" type="submit">Send code</button>
-      <button id="sms-reset" type="button" hidden>Change number or request a new code</button>
+      <button id="sms-reset" type="button" hidden>Change number</button>
+      <button id="sms-resend" type="button" hidden>Resend code</button>
       <div id="sms-status" role="status"></div>
       <small>By requesting a code, you agree to receive a verification text and share your number with Google for abuse prevention. SMS rates may apply.</small>
     </form>
@@ -1759,10 +1763,23 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       const reset = byId('sms-reset');
       const status = byId('sms-status');
       const google = byId('google-signin-btn');
+      const resend = byId('sms-resend');
+      let manualCheck = false;
+      let autoCheck = true;
+      let nextSend = 0;
+      resend.onclick = () => {
+        if (!pending || submit.disabled) return;
+        if (Date.now() < nextSend) {
+          status.textContent = 'Wait ' + Math.ceil((nextSend-Date.now())/1000) + ' seconds before requesting another code.';
+          return;
+        }
+        restart();
+        form.requestSubmit();
+      };
       code.oninput = () => {
         if (!pending || submit.disabled) return;
         code.value = code.value.replace(/[^0-9]/g, '');
-        if (code.value.length === 6) form.requestSubmit?.();
+        if (autoCheck && code.value.length === 6) form.requestSubmit?.();
       };
       const clearOldStatus = () => {
         const message = byId('auth-message');
@@ -1777,7 +1794,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         pending = null;
         phone.readOnly = false;
         code.value = '';
-        code.hidden = reset.hidden = true;
+        code.hidden = reset.hidden = resend.hidden = true;
         code.required = false;
         submit.textContent = 'Send code';
         status.textContent = '';
@@ -1796,7 +1813,11 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         }
         if (!pending && (!/^\+[1-9]\d{6,14}$/.test(number) || (number.startsWith('+1') && !/^\+1[2-9]\d{9}$/.test(number)))) {
           phone.focus();
-          status.textContent = 'Enter 10 digits for the US or Canada. For other countries, start with + and the country code.';
+          status.textContent = 'Enter 10 digits for the US or include + and your country code.';
+          return;
+        }
+        if (!pending && Date.now() < nextSend) {
+          status.textContent = 'Please wait ' + Math.ceil((nextSend-Date.now())/1000) + ' seconds before sending another code.';
           return;
         }
         google.disabled = submit.disabled = reset.disabled = phone.readOnly = code.readOnly = true;
@@ -1810,10 +1831,26 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
             phone.value = '';
           } else {
             phone.value = number;
+            status.textContent = manualCheck ? 'Complete the check below to send a code.' : 'Checking this browser…';
+            // A cleared invisible widget can leave its container registered.
+            // Give every attempt a new host, including retries after a timeout.
+            const host = document.createElement('div');
+            byId('sms-check').replaceChildren(host);
+            verifier = new firebase.auth.RecaptchaVerifier(host, {size:manualCheck ? 'compact' : 'invisible'});
+            let timer;
+            try {
+              // Resolve the challenge before requesting an SMS. A late result
+              // after the timeout cannot start a second send.
+              await Promise.race([verifier.verify(), new Promise((_,reject) => {
+                timer = setTimeout(() => reject({code:'auth/check-timeout'}), manualCheck ? 120000 : 45000);
+              })]);
+            } finally { clearTimeout(timer); }
             status.textContent = 'Requesting a code…';
-            verifier = new firebase.auth.RecaptchaVerifier('sms-check', {size:'invisible'});
             pending = await auth.signInWithPhoneNumber(number, verifier);
-            code.hidden = reset.hidden = false;
+            manualCheck = false;
+            autoCheck = true;
+            nextSend = Date.now() + 30000;
+            code.hidden = reset.hidden = resend.hidden = false;
             code.required = true;
             submit.textContent = 'Verify code';
             status.textContent = 'Enter the six-digit code sent to •••• ' + number.slice(-4) + '.';
@@ -1821,21 +1858,38 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
             code.focus();
           }
         } catch (error) {
-          if (error.code === 'auth/code-expired' || error.code === 'auth/session-expired') {
+          const reason = error?.code || '';
+          if (pending) autoCheck = false;
+          if (['auth/code-expired','auth/session-expired','auth/invalid-verification-id'].includes(reason)) {
             restart();
             status.textContent = 'That code expired. Request a new one.';
-          } else if (error.code === 'auth/too-many-requests') {
-            status.textContent = 'Please wait before trying again.';
+          } else if (reason === 'auth/too-many-requests') {
+            status.textContent = 'Firebase temporarily blocked repeated attempts. Wait before trying again.';
+          } else if (reason === 'auth/quota-exceeded') {
+            status.textContent = 'Heartnotes has reached its SMS limit. Try again later.';
+          } else if (reason === 'auth/invalid-verification-code') {
+            status.textContent = 'That code did not match. Enter the newest code and tap Verify code.';
+          } else if (reason === 'auth/network-request-failed') {
+            status.textContent = 'Connection interrupted. Check your internet and try again.';
+          } else if (!pending && ['auth/captcha-check-failed','auth/invalid-app-credential','auth/missing-app-credential',
+                      'auth/check-timeout','auth/internal-error','auth/argument-error'].includes(reason)) {
+            manualCheck = true;
+            status.textContent = 'Browser check failed. Tap Send code and complete the visible check.';
           } else {
-            status.textContent = pending ? 'Could not verify that code. Try again or request another.' :
-              'Could not send a code. Check the number and try again. Google may open a different journal.';
+            status.textContent = pending ? 'Could not verify. Check the latest code and tap Verify code.' :
+              'Could not request a text. Check your US mobile number and connection.';
           }
+          if (/^auth\/[a-z-]+$/.test(reason)) status.textContent += ' (' + reason + ')';
         } finally {
           google.disabled = submit.disabled = reset.disabled = code.readOnly = false;
           submit.textContent = pending ? 'Verify code' : 'Send code';
           if (pending && code.value) { code.focus(); code.select?.(); }
           phone.readOnly = !!pending;
-          if (verifier) { verifier.clear(); verifier = null; }
+          if (verifier) {
+            try { verifier.clear(); } catch { /* The widget may already be gone. */ }
+            verifier = null;
+            byId('sms-check').replaceChildren();
+          }
         }
       };
     }
