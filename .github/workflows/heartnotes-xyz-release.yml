@@ -1,0 +1,36 @@
+name: Publish faster reflections to heartnotes-xyz
+on:
+  push:
+    branches: ['codex/heartnotes-fast-reflections-20261219']
+    paths: ['.github/workflows/heartnotes-xyz-release.yml']
+permissions:
+  contents: read
+jobs:
+  hosting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 71cee130c279bb7e0a1f67943285335ccf7c4a7f
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Firebase access is configured
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: test -n "$FIREBASE_TOKEN" || { echo "Firebase credential missing"; exit 1; }
+      - name: Check scripts
+        run: |
+          perl -0ne 'while(/<script[^>]*>(.*?)<\/script>/sg){print $1, "\n"}' docs/index.html > /tmp/scripts.js
+          node --check /tmp/scripts.js
+      - run: npm install -g firebase-tools@14
+      - name: Publish only the verified Hosting files
+        env:
+          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+        run: python3 -c 'from publish_heartnotes import deploy_design; deploy_design()'
+      - name: Verify live HTML
+        run: |
+          curl --retry 3 -fsS "https://heartnotes-xyz.web.app/?release=71cee130c279bb7e0a1f67943285335ccf7c4a7f" -o /tmp/live.html
+          cmp docs/index.html /tmp/live.html
