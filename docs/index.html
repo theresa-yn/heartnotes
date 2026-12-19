@@ -1642,6 +1642,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     </div>
   </div>
 
+    <label style="display:block;padding:16px 0;font-size:14px;color:var(--muted)">
+      <input id="remember-preview" type="checkbox" autocomplete="off" onchange="changePreviewSetting(this)">
+      Show recent reflections faster on this device
+      <small style="display:block">Keeps up to 10 text previews in this browser after sign-out. Use only on a private device. Uncheck to erase them.</small>
+      <span id="preview-feedback" role="status"></span>
+    </label>
     <div id="history-list"></div>
   </div>
   <div id="options-menu" class="options-menu">
@@ -2563,6 +2569,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       document.getElementById('past-reflections-btn').style.display = 'none';
       document.getElementById('home-btn').style.display = 'none';
       
+      photoObserver?.disconnect();
       document.getElementById('history-list').replaceChildren();
       album.clear(); document.getElementById('paper-query').value = '';
       document.getElementById('paper-search').hidden = true;
@@ -3031,6 +3038,107 @@ Need help? Check the console for any error messages.`;
 
     // Migrate existing local data to user account
     // Local journals and queued deletions must never be applied automatically at sign-in.
+    function getItemTime(entry) {
+        if (!entry) return 0;
+        // Firestore Timestamp or ISO/number
+        if (entry.createdAt) {
+          const d = entry.createdAt.toDate ? entry.createdAt.toDate() : new Date(entry.createdAt);
+          const t = d && typeof d.getTime === 'function' ? d.getTime() : NaN;
+          if (!isNaN(t)) return t;
+        }
+        // Common numeric fields
+        const numericFields = ['timestamp', 'createdAtMs', 'createdAtMillis', 'created_at_ms'];
+        for (const key of numericFields) {
+          if (entry[key] && !isNaN(Number(entry[key]))) return Number(entry[key]);
+        }
+        // Parse human-readable date strings like "Monday, September 15, 2025 at 01:59 PM"
+        if (entry.date && typeof entry.date === 'string') {
+          const raw = entry.date.trim();
+          const tryParse = (s) => {
+            const d = new Date(s);
+            return isNaN(d.getTime()) ? NaN : d.getTime();
+          };
+          // 1) Direct parse
+          let t = tryParse(raw);
+          if (!isNaN(t)) return t;
+          // 2) Remove weekday prefix
+          t = tryParse(raw.replace(/^[A-Za-z]+,\s+/, ''));
+          if (!isNaN(t)) return t;
+          // 3) Replace ' at ' with space
+          t = tryParse(raw.replace(/\sat\s/i, ' '));
+          if (!isNaN(t)) return t;
+          // 4) Remove weekday and replace ' at '
+          const noWeekday = raw.replace(/^[A-Za-z]+,\s+/, '');
+          t = tryParse(noWeekday.replace(/\sat\s/i, ' '));
+          if (!isNaN(t)) return t;
+        }
+        return 0;
+      }
+
+    // Only the full server result can populate the editable journal.
+    const previewBox = document.getElementById('remember-preview');
+    const previewFeedback = document.getElementById('preview-feedback');
+    function activeJournal(session) {
+      return !!session && currentUser === session && auth?.currentUser?.uid === session.id;
+    }
+    function previewKey(session) {
+      return 'heartnotes.preview.v1.' + firebaseConfig.projectId + '.' + session.id;
+    }
+    function previews(rows, session) {
+      return rows.filter(r => r?.userId === session.id)
+        .map(r => ({createdAt:getItemTime(r), title:String(r.title || '').slice(0,180),
+          reflection:String(r.reflection || '').slice(0,4000) + (String(r.reflection || '').length > 4000 ? '…' : '')}))
+        .sort((a,b) => b.createdAt - a.createdAt).slice(0,10);
+    }
+    function storePreview(session, enable = false) {
+      if (!activeJournal(session) || !previewBox.checked) return;
+      try {
+        const key = previewKey(session);
+        if (!enable && !localStorage.getItem(key)) return;
+        const rows = session.loaded ? previews(reflections,session) : [];
+        localStorage.setItem(key, JSON.stringify({uid:session.id, rows}));
+      } catch {
+        try { localStorage.removeItem(previewKey(session)); } catch {}
+        previewBox.checked = false;
+        previewFeedback.textContent = 'Browser storage unavailable. Check your site data to clear any previous previews.';
+      }
+    }
+    function changePreviewSetting(box) {
+      if (!activeJournal(currentUser)) return;
+      previewFeedback.textContent = '';
+      if (box.checked) return storePreview(currentUser,true);
+      try {
+        localStorage.removeItem(previewKey(currentUser));
+        currentUser.preview = [];
+        if (currentUser.loading || journalLoadFailed) refreshHistoryDisplay();
+      } catch {
+        box.checked = true;
+        previewFeedback.textContent = 'Could not erase previews. Clear browser site data to remove them.';
+      }
+    }
+    function restorePreview(session) {
+      previewBox.checked = false;
+      previewFeedback.textContent = '';
+      session.preview = [];
+      try {
+        const saved = JSON.parse(localStorage.getItem(previewKey(session)));
+        if (saved?.uid !== session.id || !Array.isArray(saved.rows)) return;
+        previewBox.checked = true;
+        session.preview = saved.rows.slice(0,10).filter(r => typeof r?.reflection === 'string' &&
+          typeof r.title === 'string' && Number.isFinite(r.createdAt) && Math.abs(r.createdAt)<8.64e15);
+      } catch {}
+    }
+    async function requestRecent(session, attempt) {
+      // Optional ordered query may require an index or omit legacy notes.
+      // The independent complete query includes notes without createdAt.
+      try {
+        const snap = await db.collection('reflections').where('userId','==',session.id)
+          .orderBy('createdAt','desc').limit(4).get({source:'server'});
+        if (!activeJournal(session) || !session.loading || attempt !== session.attempt || session.loaded) return;
+        session.preview = previews(snap.docs.map(d => d.data()),session);
+        refreshHistoryDisplay();
+      } catch { /* Full query still in flight. */ }
+    }
     let journalLoadFailed = false;
 
     async function loadReflections() {
@@ -3116,6 +3224,7 @@ Need help? Check the console for any error messages.`;
             timer = setTimeout(() => reject({code:'deadline-exceeded'}), 30000);
           })]);
           if (session !== currentUser || getCurrentUserId() !== userId) return;
+          if (!activeJournal(session)) return;
           session.readError = null;
           trackDatabaseOperation('reads');
           journalLoadFailed = false;
@@ -3126,11 +3235,21 @@ Need help? Check the console for any error messages.`;
           
           console.log('Loaded', reflections.length, 'reflections from Firebase');
           
-          // Do not overwrite local backups with a partial cache or another user's data.
+          session.loaded = true;
+          session.preview = [];
+          storePreview(session);
           return;
         } catch (error) {
           if (session !== currentUser || getCurrentUserId() !== userId) return;
           session.readError = error.code;
+          if (['permission-denied','unauthenticated'].includes(error.code)) {
+            session.preview = [];
+            session.attempt++;
+            if (activeJournal(session)) {
+              previewBox.checked = false;
+              changePreviewSetting(previewBox);
+            }
+          }
           journalLoadFailed = true;
           console.warn('Heartnotes could not read the journal.', error.code);
           return;
@@ -3189,6 +3308,7 @@ Need help? Check the console for any error messages.`;
           await db.collection('reflections').doc(reflections[editingIndex].id).update(updateData);
           trackDatabaseOperation('writes');
           reflections[editingIndex] = { ...reflections[editingIndex], ...updateData };
+          storePreview(currentUser);
           console.log('✅ Reflection updated successfully');
           
           // Reload reflections to ensure proper sorting (newest on top)
@@ -3211,7 +3331,7 @@ Need help? Check the console for any error messages.`;
           console.log('💾 Adding new reflection to Firebase array (unshift)');
           console.log('💾 Reflections count before Firebase unshift:', reflections.length);
             reflections.unshift({ id: docRef.id, ...reflectionData, createdAt: new Date() });
-          console.log('💾 Reflections count after Firebase unshift:', reflections.length);
+          storePreview(currentUser);
           console.log('✅ Reflection added successfully with ID:', docRef.id);
         }
         
@@ -3835,7 +3955,16 @@ Need help? Check the console for any error messages.`;
         .map(value => String(value).padStart(2,'0')).join('-');
     }
 
-    function renderTimeline(list, entries, getTime) {
+    const photoObserver = typeof IntersectionObserver === 'undefined' ? null :
+      new IntersectionObserver(entries => {
+        for (const {target,isIntersecting} of entries) {
+          if (!isIntersecting || !target.isConnected || !target.dataset.pendingSrc) continue;
+          target.src = target.dataset.pendingSrc;
+          delete target.dataset.pendingSrc;
+          photoObserver.unobserve(target);
+        }
+      }, {rootMargin:'320px'});
+    function renderTimeline(list, entries, getTime, preview = false) {
       album.update(entries.map(({item})=>{
         const t=getTime(item);
         const src=(Array.isArray(item.images) && item.images[0]) || item.image;
@@ -3882,8 +4011,12 @@ Need help? Check the console for any error messages.`;
             const button = document.createElement('button');
             const img = new Image();
             img.loading = 'lazy';
+            img.decoding = 'async';
             img.alt = 'Photo ' + (i+1) + ' of ' + photos.length;
-            img.src = src;
+            if (photoObserver) {
+              img.dataset.pendingSrc = src;
+              photoObserver.observe(img);
+            } else img.src = src;
             button.onclick = () => openImageModal(img.src, img.alt);
             button.append(img);
             gallery.append(button);
@@ -3907,7 +4040,13 @@ Need help? Check the console for any error messages.`;
         const text = document.createElement('p');
         text.textContent = item.reflection || '';
         text.onclick = () => editReflection(originalIndex);
-        body.append(actions,title,text);
+        if (preview) {
+          const heading = document.createElement('strong');
+          heading.textContent = title.textContent;
+          text.onclick = null;
+          text.style.cursor = 'text';
+          body.append(heading,text);
+        } else body.append(actions,title,text);
         article.append(time,body);
         list.append(article);
       }
@@ -3916,7 +4055,6 @@ Need help? Check the console for any error messages.`;
 
     function refreshHistoryDisplay() {
       console.log('Refreshing history display with', reflections.length, 'reflections');
-      if (currentUser?.loading) return;
       const list = document.getElementById('history-list');
       
       if (!list) {
@@ -3924,7 +4062,17 @@ Need help? Check the console for any error messages.`;
         return;
       }
       
+      photoObserver?.disconnect();
       list.innerHTML = '';
+      if (currentUser?.loading || (journalLoadFailed && currentUser?.preview?.length)) {
+        if (!activeJournal(currentUser)) return;
+        const rows = currentUser.preview || [];
+        const label = document.createElement('p');
+        label.textContent = rows.length ? 'Recent reflections · Read-only preview' : 'Loading your reflections…';
+        list.append(label);
+        if (rows.length) renderTimeline(list,rows.map(item => ({item})),getItemTime,true);
+        if (currentUser.loading) return;
+      }
       if (!reflections.length) album.update([]);
 
       // Never attach another entry’s index-based backup to a cloud record.
@@ -3995,43 +4143,6 @@ Need help? Check the console for any error messages.`;
       }
       
       // Ensure newest reflections are shown first while preserving original indices
-      const getItemTime = (entry) => {
-        if (!entry) return 0;
-        // Firestore Timestamp or ISO/number
-        if (entry.createdAt) {
-          const d = entry.createdAt.toDate ? entry.createdAt.toDate() : new Date(entry.createdAt);
-          const t = d && typeof d.getTime === 'function' ? d.getTime() : NaN;
-          if (!isNaN(t)) return t;
-        }
-        // Common numeric fields
-        const numericFields = ['timestamp', 'createdAtMs', 'createdAtMillis', 'created_at_ms'];
-        for (const key of numericFields) {
-          if (entry[key] && !isNaN(Number(entry[key]))) return Number(entry[key]);
-        }
-        // Parse human-readable date strings like "Monday, September 15, 2025 at 01:59 PM"
-        if (entry.date && typeof entry.date === 'string') {
-          const raw = entry.date.trim();
-          const tryParse = (s) => {
-            const d = new Date(s);
-            return isNaN(d.getTime()) ? NaN : d.getTime();
-          };
-          // 1) Direct parse
-          let t = tryParse(raw);
-          if (!isNaN(t)) return t;
-          // 2) Remove weekday prefix
-          t = tryParse(raw.replace(/^[A-Za-z]+,\s+/, ''));
-          if (!isNaN(t)) return t;
-          // 3) Replace ' at ' with space
-          t = tryParse(raw.replace(/\sat\s/i, ' '));
-          if (!isNaN(t)) return t;
-          // 4) Remove weekday and replace ' at '
-          const noWeekday = raw.replace(/^[A-Za-z]+,\s+/, '');
-          t = tryParse(noWeekday.replace(/\sat\s/i, ' '));
-          if (!isNaN(t)) return t;
-        }
-        return 0;
-      };
-
       const itemsWithOriginalIndex = reflections.map((it, idx) => ({ item: it, originalIndex: idx }));
       itemsWithOriginalIndex.sort((a, b) => getItemTime(b.item) - getItemTime(a.item));
 
@@ -4109,6 +4220,7 @@ Need help? Check the console for any error messages.`;
         try {
           // Always perform local deletion first
           const deletedReflection = reflections.splice(index, 1)[0];
+          storePreview(currentUser);
           console.log('Deleted reflection:', deletedReflection);
           console.log('Remaining reflections:', reflections.length);
           
@@ -5132,8 +5244,11 @@ Need help? Check the console for any error messages.`;
       };
       reflections = [];
       journalLoadFailed = false;
+      restorePreview(currentUser);
+      currentUser.loading = true;
       showMainScreen();
       showEntryScreen();
+      currentUser.loading = false;
       return refreshSignedInJournal();
     }
 
@@ -5142,7 +5257,10 @@ Need help? Check the console for any error messages.`;
       if (!session || session.loading || editingIndex !== null || isSaving) return;
       session.loading = true;
       const status = document.getElementById('journal-status');
-      status.textContent = 'Loading your notes…';
+      session.attempt = (session.attempt || 0) + 1;
+      status.textContent = session.preview.length ? 'Checking for updates…' : 'Loading your reflections…';
+      refreshHistoryDisplay();
+      if (!session.preview.length && !session.loaded) void requestRecent(session, session.attempt);
       const slow = setTimeout(() => {
         if (session === currentUser && session.loading && !journalLoadFailed)
           status.textContent = 'Signed in. Your notes and photos are still loading. You can start typing now.';
@@ -5161,7 +5279,7 @@ Need help? Check the console for any error messages.`;
         }
       } finally {
         clearTimeout(slow);
-        if (session === currentUser) {
+        if (activeJournal(session)) {
           session.loading = false;
           status.textContent = '';
           document.getElementById('history-list').setAttribute('aria-busy','false');
