@@ -1248,8 +1248,8 @@
       width:min(680px,calc(100% - 36px)); margin:auto; gap:4px;
     }
     .wordmark,.app-title {display:flex;align-items:center;gap:6px;font:bold 38px var(--journal-font);letter-spacing:-2px;margin-right:auto;color:var(--ink)!important}
-    .sheep {width:60px;height:60px;border-radius:50%;object-fit:cover}
-    [data-theme=sky] .sheep {mix-blend-mode:multiply}
+    .header svg.sheep,svg.sheep {width:60px;height:60px;color:var(--ink);opacity:.85;flex:none;stroke-width:3}
+    #auth-screen svg.sheep {stroke-width:1.85}
     #auth-screen .sheep {width:118px;height:118px}
     #auth-screen .app-title {margin:8px auto}
     .header button,#history-list button:not(.kebab-item),#paper-search button {
@@ -1344,7 +1344,7 @@
     #entry-screen #save:disabled {opacity:.45}
     @media(max-width:600px) {
       .wordmark {font-size:28px;gap:1px}
-      .sheep {width:45px;height:45px}
+      .header svg.sheep,svg.sheep {width:45px;height:45px}
       #history-screen .day,#history-screen article {grid-template-columns:70px minmax(0,1fr)}
       .day {font-size:13px}
       article time {font-size:12px}
@@ -1450,7 +1450,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       .note-tools button {letter-spacing:normal;line-height:1.25}
     }
     @media(max-width:360px) {
-      .header .sheep {width:36px;height:36px}
+      .header svg.sheep {width:36px;height:36px}
       .note-tools button {font-size:11px}
     }
 </style></head>
@@ -1514,7 +1514,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
   </div>
   
   <div class="header">
-    <div class="wordmark"><img class="sheep" src="apple-touch-icon.png" alt="">heartnotes</div>
+    <div class="wordmark"><svg class="sheep" viewBox="0 0 124 124" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M57 40Q51 35 43 42Q36 36 29 43C22 41 13 47 16 54C8 56 5 67 12 69C8 75 11 83 16 83Q17 89 21 89Q26 92 30 88Q37 97 45 90Q52 95 58 89Q66 96 74 87Q81 93 86 84Q95 83 92 74Q99 68 94 62"/>
+      <path d="M59 40Q56 33 65 30C65 24 72 21 77 25C81 19 90 20 92 27C98 24 103 29 101 34Q106 38 99 40Q94 42 90 38C87 43 79 44 76 39Q70 46 65 41Q61 42 59 40Z"/>
+      <path d="M59 39C54 43 45 48 48 52S59 54 64 46M65 45C57 70 105 74 100 45L99 40M102 38C110 40 119 47 113 50Q107 53 100 45M74 50v.6M93 49.5v.6M81 54l2.5 1.4 2.4-1.8M83.5 55.4v2.2"/>
+      <path d="M21 90L19 101Q19 105 25 104L30 89M33 92L33 100Q34 104 39 102L40 93M63 92L64 102Q65 106 69 104L71 90M74 87L77 101Q79 104 83 102L83 89M26.5 68C16 59 24 56 26.5 61C31 55 35 60 26.5 68Z"/>
+    </svg>heartnotes</div>
     <button class="history-tool" aria-label="Choose date" onclick="album.calendar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg></button>
     <button class="history-tool" aria-label="Search notes" onclick="paperFilter('search')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></button>
     <div>
@@ -1529,7 +1534,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 
   <!-- Authentication Screen -->
   <div id="auth-screen" class="content screen-transition checking">
-    <img class="sheep" src="apple-touch-icon.png" alt="">
+    <svg class="sheep" viewBox="0 0 124 124" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M57 40Q51 35 43 42Q36 36 29 43C22 41 13 47 16 54C8 56 5 67 12 69C8 75 11 83 16 83Q17 89 21 89Q26 92 30 88Q37 97 45 90Q52 95 58 89Q66 96 74 87Q81 93 86 84Q95 83 92 74Q99 68 94 62"/>
+      <path d="M59 40Q56 33 65 30C65 24 72 21 77 25C81 19 90 20 92 27C98 24 103 29 101 34Q106 38 99 40Q94 42 90 38C87 43 79 44 76 39Q70 46 65 41Q61 42 59 40Z"/>
+      <path d="M59 39C54 43 45 48 48 52S59 54 64 46M65 45C57 70 105 74 100 45L99 40M102 38C110 40 119 47 113 50Q107 53 100 45M74 50v.6M93 49.5v.6M81 54l2.5 1.4 2.4-1.8M83.5 55.4v2.2"/>
+      <path d="M21 90L19 101Q19 105 25 104L30 89M33 92L33 100Q34 104 39 102L40 93M63 92L64 102Q65 106 69 104L71 90M74 87L77 101Q79 104 83 102L83 89M26.5 68C16 59 24 56 26.5 61C31 55 35 60 26.5 68Z"/>
+    </svg>
     <h2 class="app-title">heartnotes</h2>
     <p>A quiet place for prayer, gratitude, and daily reflection.</p>
     
