@@ -1387,6 +1387,16 @@
     #history-list .emptyJournal button:not(.kebab-item) {display:flex;margin-top:6px;text-decoration:underline;text-underline-offset:4px;font-weight:600}
     #history-screen {overflow-x:hidden}
     #phone-form small {display:block;color:var(--muted);line-height:1.5}
+    #auth-screen .signin-options, #auth-screen #phone-form {width:min(340px,100%);margin:28px auto 0}
+    #auth-screen [hidden] {display:none!important}
+    #auth-screen .signin-options {display:grid;gap:12px}
+    #auth-screen .signin-options button, #auth-screen #sms-submit {display:flex!important;justify-content:center;align-items:center;gap:10px;width:100%;min-height:50px;border-radius:25px;font:500 15px/1.35 var(--journal-font)!important;letter-spacing:normal!important;margin:0!important;box-shadow:none!important}
+    #auth-screen #phone-option {background:var(--wash);border:1px solid var(--line);color:var(--ink)}
+    #auth-screen #phone-form label {display:block;font:600 16px var(--journal-font);text-align:left}
+    #auth-screen #phone-form input {font:16px/1.5 var(--journal-font)}
+    #auth-screen #phone-form small {font:12px/1.45 var(--journal-font);margin:14px auto 0}
+    #auth-screen #phone-back {display:block;background:transparent;border:0;color:var(--ink);font:14px var(--journal-font);padding:12px;margin:12px auto 0;min-height:44px;cursor:pointer}
+    #auth-screen:has(#sms-code:not([hidden])) #phone-back {display:block!important}
   </style>
 <style>body,body.theme-sky,body.theme-dark{background:radial-gradient(ellipse 68% 420px at 85% 0,#f2ab802e,transparent 95%),var(--paper)!important;background-attachment:fixed!important}
 body .header{background:transparent!important}
@@ -1540,7 +1550,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     <p>A quiet place for prayer, gratitude, and daily reflection.</p>
     
     <p id="session-check" role="status">Checking your sign-in…</p>
-    <div id="google-options" style="text-align: center; margin-top: 30px;">
+    <div id="google-options" class="signin-options">
       <!-- Google Sign In Button -->
       <button class="button firebase-google-btn" id="google-signin-btn" style="background: #4285f4; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.9rem; padding: 10px 20px; margin: 0 auto; border-radius: 20px; font-weight: 500; box-shadow: 0 2px 8px rgba(66, 133, 244, 0.3); transition: all 0.2s ease;">
         <svg width="18" height="18" viewBox="0 0 24 24">
@@ -1551,19 +1561,20 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         </svg>
         Continue with Google
       </button>
-      
+      <button class="button" id="phone-option" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M10 18h4"/></svg>Continue with phone</button>
     </div>
-    <form id="phone-form">
-      <label for="phone-number">or sign in by phone</label>
+    <form id="phone-form" hidden>
+      <label for="phone-number">Mobile number</label>
       <input id="phone-number" type="tel" autocomplete="tel" aria-describedby="number-help" placeholder="(555) 123-4567" required>
-      <small id="number-help">Enter 10 digits for US mobile numbers. SMS availability depends on region.</small>
+      <small id="number-help" hidden>Use a US mobile number.</small>
       <input id="sms-code" enterkeyhint="done" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
       <div id="sms-check"></div>
-      <button id="sms-submit" class="button" type="submit">Send code</button>
+      <button id="sms-submit" class="button" type="submit">Text me a code</button>
       <button id="sms-reset" type="button" hidden>Change number</button>
       <button id="sms-resend" type="button" hidden>Resend code</button>
       <div id="sms-status" role="status"></div>
-      <small>By requesting a code, you agree to receive a verification text and share your number with Google for abuse prevention. SMS rates may apply.</small>
+      <small>By continuing, you agree to receive a text and share your number with Google for abuse prevention. SMS rates may apply.</small>
+      <button id="phone-back" type="button">Back to sign-in options</button>
     </form>
     <div id="auth-message" role="status" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
   </div>
@@ -1776,6 +1787,25 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       const status = byId('sms-status');
       const google = byId('google-signin-btn');
       const resend = byId('sms-resend');
+      const option = byId('phone-option');
+      const options = byId('google-options');
+      const back = byId('phone-back');
+      function showOptions() {
+        restart();
+        phone.value = '';
+        form.hidden = true;
+        options.hidden = false;
+        clearOldStatus();
+      }
+      option.onclick = () => {
+        if (google.disabled || submit.disabled) return;
+        options.hidden = true;
+        form.hidden = false;
+        clearOldStatus();
+        phone.focus();
+      };
+      back.onclick = () => { if (!submit.disabled) { showOptions(); option.focus(); } };
+      window.resetHeartnotesSignIn = showOptions;
       let manualCheck = false;
       let autoCheck = true;
       let nextSend = 0;
@@ -1808,7 +1838,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         code.value = '';
         code.hidden = reset.hidden = resend.hidden = true;
         code.required = false;
-        submit.textContent = 'Send code';
+        submit.textContent = 'Text me a code';
         status.textContent = '';
       }
       reset.onclick = () => { restart(); phone.focus(); };
@@ -1825,14 +1855,14 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         }
         if (!pending && (!/^\+[1-9]\d{6,14}$/.test(number) || (number.startsWith('+1') && !/^\+1[2-9]\d{9}$/.test(number)))) {
           phone.focus();
-          status.textContent = 'Enter 10 digits for the US or include + and your country code.';
+          status.textContent = 'Enter a valid US mobile number, or include + and your country code.';
           return;
         }
         if (!pending && Date.now() < nextSend) {
           status.textContent = 'Please wait ' + Math.ceil((nextSend-Date.now())/1000) + ' seconds before sending another code.';
           return;
         }
-        google.disabled = submit.disabled = reset.disabled = phone.readOnly = code.readOnly = true;
+        google.disabled = submit.disabled = reset.disabled = back.disabled = resend.disabled = phone.readOnly = code.readOnly = true;
         submit.textContent = pending ? 'Checking…' : 'Sending…';
         try {
           if (pending) {
@@ -1886,15 +1916,15 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
           } else if (!pending && ['auth/captcha-check-failed','auth/invalid-app-credential','auth/missing-app-credential',
                       'auth/check-timeout','auth/internal-error','auth/argument-error'].includes(reason)) {
             manualCheck = true;
-            status.textContent = 'Browser check failed. Tap Send code and complete the visible check.';
+            status.textContent = 'Browser check failed. Try again and complete the visible check.';
           } else {
             status.textContent = pending ? 'Could not verify. Check the latest code and tap Verify code.' :
               'Could not request a text. Check your US mobile number and connection.';
           }
           if (/^auth\/[a-z-]+$/.test(reason)) status.textContent += ' (' + reason + ')';
         } finally {
-          google.disabled = submit.disabled = reset.disabled = code.readOnly = false;
-          submit.textContent = pending ? 'Verify code' : 'Send code';
+          google.disabled = submit.disabled = reset.disabled = back.disabled = resend.disabled = code.readOnly = false;
+          submit.textContent = pending ? 'Verify code' : 'Text me a code';
           if (pending && code.value) { code.focus(); code.select?.(); }
           phone.readOnly = !!pending;
           if (verifier) {
@@ -4140,7 +4170,7 @@ Need help? Check the console for any error messages.`;
         change.textContent = phoneLogin ? 'Switch account' : 'Sign out and use phone';
         change.onclick = async () => {
           await handleSignOut();
-          if (!auth.currentUser && !phoneLogin) document.getElementById('phone-number').focus();
+          if (!auth.currentUser && !phoneLogin) document.getElementById('phone-option').click();
         };
         notice.append(change);
         list.append(notice);
@@ -5243,6 +5273,7 @@ Need help? Check the console for any error messages.`;
     function openJournal(user) {
       if (!user || auth.currentUser?.uid !== user.uid) return;
       if (currentUser?.id === user.uid) return;
+      window.resetHeartnotesSignIn?.();
       showAuthScreen();
       currentUser = {
         id: user.uid, email: user.email, name: user.displayName,
