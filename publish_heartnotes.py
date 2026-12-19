@@ -161,12 +161,12 @@ def archive(source, path):
         raise
 
 FILES={
-    "docs/icon-192.png": "7a13fc3925a66da4271a892911867e1d225a2289bbbb3074e0ef3a868caac781",
+    "docs/icon-192.png": "2b925f7c9e55b3ab3f3f6a9627f3e885191b89223696775e67d2f7bc42017ce2",
     "docs/sw.js": "e4d612b6b8fb5fb687c39f5c32140f38e1e446916404cd6b69b88378247da12c",
     "docs/manifest.json": "a806d483ff35f76b5e45ad6994435f4bd22947e65bcbbd6675c2e6b2428b257b",
-    "docs/icon-512.png": "59e1d7f7cfd419c0d263cf61e46c400909759dab49ab49a40f468021d2c7fc63",
-    "docs/index.html": "f61c2415a2baf74e252d105ec08257dc5a35c2d21918c0384414545301ecc99b",
-    "docs/apple-touch-icon.png": "6170573d407655201eca9445c29de27839e2170c996142756e23f53582549c11",
+    "docs/icon-512.png": "132d94b2c8cb2765187b30f401631422761bb78c3ffb3135086143f1a5a065fb",
+    "docs/index.html": "88877a854eaaf28b653067b6bfc440cb9e869274255922621d176aab26209617",
+    "docs/apple-touch-icon.png": "0ce436d832d5da697c3f505c9f6b18946267da4f61ed40584ca835a0d0818864",
     "docs/offline.html": "64acf658d7f2cfd234eef310e81a96c150378c178dbf60b5176ffaf0e9b9fbf2",
     "firebase.heartnotes-xyz.json": "34ff919ca7189b7b6ddeae4b0a827ef3a1307cf02223b6b1ac6e15722a22cd2e"
 }
