@@ -1659,12 +1659,6 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     </div>
   </div>
 
-    <label style="display:block;padding:16px 0;font-size:14px;color:var(--muted)">
-      <input id="remember-preview" type="checkbox" autocomplete="off" onchange="changePreviewSetting(this)">
-      Show recent reflections faster on this device
-      <small style="display:block">Keeps up to 10 text previews in this browser after sign-out. Use only on a private device. Uncheck to erase them.</small>
-      <span id="preview-feedback" role="status"></span>
-    </label>
     <div id="history-list"></div>
   </div>
   <div id="options-menu" class="options-menu">
@@ -3112,57 +3106,25 @@ Need help? Check the console for any error messages.`;
       }
 
     // Only the full server result can populate the editable journal.
-    const previewBox = document.getElementById('remember-preview');
-    const previewFeedback = document.getElementById('preview-feedback');
     function activeJournal(session) {
       return !!session && currentUser === session && auth?.currentUser?.uid === session.id;
     }
-    function previewKey(session) {
-      return 'heartnotes.preview.v1.' + firebaseConfig.projectId + '.' + session.id;
+    // Retire only the optional, derived preview cache, never journal data or drafts.
+    function clearRetiredPreviews() {
+      try {
+        const prefix = 'heartnotes.preview.v1.' + firebaseConfig.projectId + '.';
+        for (let i = localStorage.length - 1; i >= 0; i--) {
+          const key = localStorage.key(i);
+          if (key && key.startsWith(prefix)) localStorage.removeItem(key);
+        }
+      } catch { /* Storage may be unavailable. Never read retired previews. */ }
     }
+    clearRetiredPreviews();
     function previews(rows, session) {
       return rows.filter(r => r?.userId === session.id)
         .map(r => ({createdAt:getItemTime(r), title:String(r.title || '').slice(0,180),
           reflection:String(r.reflection || '').slice(0,4000) + (String(r.reflection || '').length > 4000 ? '…' : '')}))
         .sort((a,b) => b.createdAt - a.createdAt).slice(0,10);
-    }
-    function storePreview(session, enable = false) {
-      if (!activeJournal(session) || !previewBox.checked) return;
-      try {
-        const key = previewKey(session);
-        if (!enable && !localStorage.getItem(key)) return;
-        const rows = session.loaded ? previews(reflections,session) : [];
-        localStorage.setItem(key, JSON.stringify({uid:session.id, rows}));
-      } catch {
-        try { localStorage.removeItem(previewKey(session)); } catch {}
-        previewBox.checked = false;
-        previewFeedback.textContent = 'Browser storage unavailable. Check your site data to clear any previous previews.';
-      }
-    }
-    function changePreviewSetting(box) {
-      if (!activeJournal(currentUser)) return;
-      previewFeedback.textContent = '';
-      if (box.checked) return storePreview(currentUser,true);
-      try {
-        localStorage.removeItem(previewKey(currentUser));
-        currentUser.preview = [];
-        if (currentUser.loading || journalLoadFailed) refreshHistoryDisplay();
-      } catch {
-        box.checked = true;
-        previewFeedback.textContent = 'Could not erase previews. Clear browser site data to remove them.';
-      }
-    }
-    function restorePreview(session) {
-      previewBox.checked = false;
-      previewFeedback.textContent = '';
-      session.preview = [];
-      try {
-        const saved = JSON.parse(localStorage.getItem(previewKey(session)));
-        if (saved?.uid !== session.id || !Array.isArray(saved.rows)) return;
-        previewBox.checked = true;
-        session.preview = saved.rows.slice(0,10).filter(r => typeof r?.reflection === 'string' &&
-          typeof r.title === 'string' && Number.isFinite(r.createdAt) && Math.abs(r.createdAt)<8.64e15);
-      } catch {}
     }
     async function requestRecent(session, attempt) {
       // Optional ordered query may require an index or omit legacy notes.
@@ -3273,7 +3235,6 @@ Need help? Check the console for any error messages.`;
           
           session.loaded = true;
           session.preview = [];
-          storePreview(session);
           return;
         } catch (error) {
           if (session !== currentUser || getCurrentUserId() !== userId) return;
@@ -3281,10 +3242,7 @@ Need help? Check the console for any error messages.`;
           if (['permission-denied','unauthenticated'].includes(error.code)) {
             session.preview = [];
             session.attempt++;
-            if (activeJournal(session)) {
-              previewBox.checked = false;
-              changePreviewSetting(previewBox);
-            }
+            clearRetiredPreviews();
           }
           journalLoadFailed = true;
           console.warn('Heartnotes could not read the journal.', error.code);
@@ -3344,7 +3302,6 @@ Need help? Check the console for any error messages.`;
           await db.collection('reflections').doc(reflections[editingIndex].id).update(updateData);
           trackDatabaseOperation('writes');
           reflections[editingIndex] = { ...reflections[editingIndex], ...updateData };
-          storePreview(currentUser);
           console.log('✅ Reflection updated successfully');
           
           // Reload reflections to ensure proper sorting (newest on top)
@@ -3367,7 +3324,6 @@ Need help? Check the console for any error messages.`;
           console.log('💾 Adding new reflection to Firebase array (unshift)');
           console.log('💾 Reflections count before Firebase unshift:', reflections.length);
             reflections.unshift({ id: docRef.id, ...reflectionData, createdAt: new Date() });
-          storePreview(currentUser);
           console.log('✅ Reflection added successfully with ID:', docRef.id);
         }
         
@@ -4256,7 +4212,6 @@ Need help? Check the console for any error messages.`;
         try {
           // Always perform local deletion first
           const deletedReflection = reflections.splice(index, 1)[0];
-          storePreview(currentUser);
           console.log('Deleted reflection:', deletedReflection);
           console.log('Remaining reflections:', reflections.length);
           
@@ -5281,7 +5236,7 @@ Need help? Check the console for any error messages.`;
       };
       reflections = [];
       journalLoadFailed = false;
-      restorePreview(currentUser);
+      currentUser.preview = [];
       currentUser.loading = true;
       showMainScreen();
       showEntryScreen();
