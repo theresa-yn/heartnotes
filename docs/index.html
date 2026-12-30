@@ -1533,6 +1533,12 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
   .note-tools button,.note-actions button {letter-spacing:normal}
   article time,.day span,#ribbon button {font-variant-numeric:tabular-nums}
 </style>
+<style id="heartnotes-fast-timeline">
+  #history-list .more-notes {margin:10px auto 22px;min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:12px;color:var(--ink);background:var(--wash);font:500 14px var(--journal-font);cursor:pointer}
+  #history-list .images button:only-child img {aspect-ratio:4/3;object-fit:cover;background:var(--line)}
+  #history-list .images img:not([src]) {display:block;background:var(--line);width:100%;aspect-ratio:4/5}
+  #history-list .images button:only-child img:not([src]) {aspect-ratio:4/3}
+</style>
 </head>
   <body>
     <!-- Elegant Modal System -->
@@ -2681,6 +2687,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       document.getElementById('home-btn').style.display = 'none';
       
       photoObserver?.disconnect();
+      stopTimelineObserver();
       document.getElementById('history-list').replaceChildren();
       album.clear(); document.getElementById('paper-query').value = '';
       document.getElementById('paper-search').hidden = true;
@@ -3578,7 +3585,7 @@ Need help? Check the console for any error messages.`;
     }
 
     function editReflection(index) {
-      if (isSaving || recognition) return;
+      if (isSaving || recognition || currentUser?.loading) return;
       if (editingIndex !== index) {
         if (draftChanged() && !confirm('Discard your unsaved changes and edit this note?')) return;
         showEntryScreen(index);
@@ -4028,12 +4035,16 @@ Need help? Check the console for any error messages.`;
         .map(value => String(value).padStart(2,'0')).join('-');
     }
 
+    const lazyPhotoSources = new WeakMap();
+    let timelineObserver = null;
+    function stopTimelineObserver() { timelineObserver?.disconnect(); timelineObserver = null; }
     const photoObserver = typeof IntersectionObserver === 'undefined' ? null :
       new IntersectionObserver(entries => {
         for (const {target,isIntersecting} of entries) {
-          if (!isIntersecting || !target.isConnected || !target.dataset.pendingSrc) continue;
-          target.src = target.dataset.pendingSrc;
-          delete target.dataset.pendingSrc;
+          const src = lazyPhotoSources.get(target);
+          if (!isIntersecting || !target.isConnected || !src) continue;
+          target.src = src;
+          lazyPhotoSources.delete(target);
           photoObserver.unobserve(target);
         }
       }, {rootMargin:'320px'});
@@ -4050,14 +4061,25 @@ Need help? Check the console for any error messages.`;
       const today = new Date();
       const yesterday = new Date();
       yesterday.setDate(today.getDate()-1);
-      let previous = null;
-      for (const {item, originalIndex} of entries) {
-        const timestamp = getTime(item);
+      const matches = entries.map(entry => {
+        const timestamp = getTime(entry.item);
         const date = timestamp ? new Date(timestamp) : null;
-        const key = date ? dayKey(date) : '';
-        if (!album.match(key)) continue;
-        if (query && (filter.type === 'date' ? query !== key :
-            ![item.title,item.reflection].some(value => String(value || '').toLowerCase().includes(query)))) continue;
+        return {...entry,date,key:date ? dayKey(date) : ''};
+      }).filter(({item,key}) => album.match(key) && (!query || (filter.type === 'date' ? query === key :
+        [item.title,item.reflection].some(value => String(value || '').toLowerCase().includes(query)))));
+      if (!matches.length) {
+        const empty = document.createElement('p'); empty.textContent = 'No matching notes.'; list.append(empty); return;
+      }
+      let previous = null, cursor = 0;
+      const session = currentUser;
+      const more = document.createElement('button');
+      more.type = 'button'; more.className = 'more-notes'; more.textContent = 'Load more notes';
+      const nextPage = () => {
+        if (cursor && (!more.isConnected || currentUser !== session || (session && !activeJournal(session)))) return;
+        const fragment = document.createDocumentFragment();
+        const end = Math.min(matches.length,cursor+12);
+        for (; cursor < end; cursor++) {
+        const {item,originalIndex,date,key} = matches[cursor];
         if (previous !== key) {
           const heading = document.createElement('h2');
           heading.className = 'day';
@@ -4066,7 +4088,7 @@ Need help? Check the console for any error messages.`;
           const fullDate = document.createElement('span');
           fullDate.textContent = date?.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) || '';
           heading.append(fullDate);
-          list.append(heading);
+          fragment.append(heading);
           previous = key;
         }
         const article = document.createElement('article');
@@ -4087,10 +4109,10 @@ Need help? Check the console for any error messages.`;
             img.decoding = 'async';
             img.alt = 'Photo ' + (i+1) + ' of ' + photos.length;
             if (photoObserver) {
-              img.dataset.pendingSrc = src;
+              lazyPhotoSources.set(img,src);
               photoObserver.observe(img);
             } else img.src = src;
-            button.onclick = () => openImageModal(img.src, img.alt);
+            button.onclick = () => openImageModal(src, img.alt);
             button.append(img);
             gallery.append(button);
           });
@@ -4121,9 +4143,20 @@ Need help? Check the console for any error messages.`;
           body.append(heading,text);
         } else body.append(actions,title,text);
         article.append(time,body);
-        list.append(article);
+        fragment.append(article);
+        }
+        if (more.isConnected) list.insertBefore(fragment,more); else list.append(fragment);
+        if (cursor >= matches.length) { more.remove(); stopTimelineObserver(); }
+        else if (!more.isConnected) list.append(more);
+      };
+      more.onclick = nextPage;
+      nextPage();
+      if (more.isConnected && typeof IntersectionObserver !== 'undefined') {
+        timelineObserver = new IntersectionObserver(items => {
+          if (items.some(item => item.isIntersecting)) nextPage();
+        },{root:document.getElementById('history-screen'),rootMargin:'240px'});
+        timelineObserver.observe(more);
       }
-      if (!list.childElementCount) list.textContent = 'No matching notes.';
     }
 
     function refreshHistoryDisplay() {
@@ -4136,12 +4169,13 @@ Need help? Check the console for any error messages.`;
       }
       
       photoObserver?.disconnect();
+      stopTimelineObserver();
       list.innerHTML = '';
-      if (currentUser?.loading || (journalLoadFailed && currentUser?.preview?.length)) {
+      if ((currentUser?.loading && !currentUser.loaded) || (journalLoadFailed && currentUser?.preview?.length && !currentUser.loaded)) {
         if (!activeJournal(currentUser)) return;
         const rows = currentUser.preview || [];
         const label = document.createElement('p');
-        label.textContent = rows.length ? 'Recent reflections · Read-only preview' : 'Loading notes…';
+        label.textContent = rows.length ? 'Recent notes · more loading…' : 'Loading notes…';
         list.append(label);
         if (rows.length) renderTimeline(list,rows.map(item => ({item})),getItemTime,true);
         if (currentUser.loading) return;
@@ -4214,7 +4248,7 @@ Need help? Check the console for any error messages.`;
       const itemsWithOriginalIndex = reflections.map((it, idx) => ({ item: it, originalIndex: idx }));
       itemsWithOriginalIndex.sort((a, b) => getItemTime(b.item) - getItemTime(a.item));
 
-      renderTimeline(list, itemsWithOriginalIndex, getItemTime);
+      renderTimeline(list, itemsWithOriginalIndex, getItemTime, !!currentUser?.loading);
     }
 
     function closeAllKebabMenus() {
@@ -4239,6 +4273,7 @@ Need help? Check the console for any error messages.`;
     });
 
     async function deleteReflection(index) {
+      if (currentUser?.loading) return;
       console.log('=== DELETE FUNCTION CALLED ===');
       console.log('Delete function called with index:', index);
       console.log('Index type:', typeof index);
@@ -4725,20 +4760,7 @@ Need help? Check the console for any error messages.`;
       
       const canSaveResult = !!(reflection || hasImage);
       
-      // Debug logging
-      console.log('🔍 canSave check:', {
-        title: title,
-        reflection: reflection,
-        hasImage: hasImage,
-        currentImageCount: Array.isArray(currentImages) ? currentImages.length : 0,
-        currentImages: currentImages,
-        canSave: canSaveResult,
-        titleLength: title.length,
-        reflectionLength: reflection.length,
-        titleExists: !!title,
-        reflectionExists: !!reflection,
-        imageExists: hasImage
-      });
+      // Avoid serializing private drafts and images on every keystroke.
       
       // Can save if there's a title and either reflection text OR an image
       return canSaveResult;
@@ -5326,12 +5348,12 @@ Need help? Check the console for any error messages.`;
       session.loading = true;
       const status = document.getElementById('journal-status');
       session.attempt = (session.attempt || 0) + 1;
-      status.textContent = session.preview.length ? 'Checking for updates…' : 'Loading your reflections…';
+      status.textContent = session.loaded || session.preview.length ? 'Refreshing notes…' : 'Loading notes…';
       refreshHistoryDisplay();
       if (!session.preview.length && !session.loaded) void requestRecent(session, session.attempt);
       const slow = setTimeout(() => {
         if (session === currentUser && session.loading && !journalLoadFailed)
-          status.textContent = 'Still loading your notes and photos…';
+          status.textContent = 'Loading older notes…';
       }, 3500);
       document.getElementById('history-list').setAttribute('aria-busy','true');
       checkSaveEnabled();
