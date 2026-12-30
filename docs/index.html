@@ -1463,7 +1463,64 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       .header svg.sheep {width:36px;height:36px}
       .note-tools button {font-size:11px}
     }
-</style></head>
+</style><style id="heartnotes-clean-layout">
+  /* Calm, accessible layout using the established journal typeface and palette. */
+  body .header {width:min(720px,calc(100% - 40px));padding-bottom:12px;border-bottom:1px solid var(--line);gap:10px}
+  body .content {width:min(720px,calc(100% - 40px));padding-top:16px;padding-bottom:36px;scrollbar-width:thin}
+  body:has(#auth-screen:not(.hidden)) .header {border:0}
+  .header .wordmark {font-size:clamp(25px,5vw,36px)}
+  .header svg.sheep {width:48px;height:48px}
+  .header #sign-out-btn {padding:0 8px!important}
+  .landscape {display:flex;align-items:center;justify-content:space-between;padding:0 0 14px;gap:12px}
+  .landscape .notes-heading {font-size:24px;margin:0;letter-spacing:-.04em}
+  .landscape svg.town,#history-screen svg.town {display:none}
+  #shelfOpen {height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--wash);color:var(--ink)}
+  #entry-screen {box-sizing:border-box;border:1px solid var(--line);border-radius:18px;background:var(--wash);padding:18px;margin:0 0 12px}
+  #entry-screen .compose-heading,#past-notes-title {font:600 18px/1.4 var(--journal-font);color:var(--ink);margin:0 0 8px;letter-spacing:-.02em}
+  #entry-screen.editing .compose-heading {display:none}
+  #entry-screen #reflection-question {font:14px/1.5 var(--journal-font)!important;color:var(--muted)!important;margin:0 0 10px}
+  #entry-screen #title {background:transparent!important;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:9px 0;margin:0 0 8px}
+  #entry-screen textarea {background:transparent!important;border:0;border-radius:0;padding:5px 0;min-height:105px;height:128px;box-shadow:none}
+  #entry-screen textarea:focus {height:clamp(160px,25dvh,280px)}
+  #entry-screen :is(input,textarea):focus-visible {outline:2px solid var(--coffee);outline-offset:3px}
+  .note-tools {grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);padding-top:12px;gap:6px}
+  body .note-tools button:not([aria-pressed=true]) {background:transparent;border:1px solid transparent;min-height:44px;border-radius:10px;font-size:12px}
+  body .note-tools button:hover {border-color:var(--line);box-shadow:none;background:var(--paper)}
+  .note-actions {margin-top:8px}
+  .note-actions #save {border-radius:10px;min-height:44px}
+  .note-actions #save:disabled {opacity:.6}
+  .daily-inspiration {margin:0 0 24px;border-bottom:1px solid var(--line);padding:0 0 10px;color:var(--muted)}
+  .daily-inspiration summary {cursor:pointer;font:14px/1.5 var(--journal-font);padding:10px 0;min-height:44px;box-sizing:border-box}
+  .daily-inspiration .inspiration {transform:none;margin:8px 0;border-radius:12px;box-shadow:none}
+  .daily-inspiration .inspiration:before {display:none}
+  .past-notes-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0}
+  #past-notes-title {margin:0}
+  .browse-tools {display:flex;gap:4px;align-items:center}
+  #history-screen .browse-tools button {display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 10px;border:0;background:transparent;color:var(--ink);border-radius:10px;font:13px var(--journal-font);cursor:pointer}
+  #history-screen .browse-tools button:hover {background:var(--wash)}
+  #ribbon {margin-top:9px;padding-bottom:12px}
+  #ribbon button {min-height:36px}
+  #paper-search input {min-width:0}
+  #history-list {scroll-margin-top:12px}
+  #journal-status:not(:empty) {margin-bottom:12px}
+  #history-list .emptyJournal {border:1px solid var(--line)}
+  #auth-screen .signin-options button,#auth-screen #sms-submit {border-radius:14px}
+  #auth-screen .signin-options {margin-top:24px}
+  #auth-screen #phone-form label {font-size:14px}
+  #auth-screen #phone-form small {font-size:11px}
+  @media(max-width:540px){
+    body .header,body .content {width:calc(100% - 28px)}
+    body .header {gap:4px;padding-bottom:8px}
+    .header svg.sheep {width:39px;height:39px}
+    #entry-screen {padding:14px}
+    body .note-tools button {flex-direction:column;gap:5px;min-height:54px!important;font-size:11px!important}
+    .note-actions #save {flex:1}
+    #history-screen .browse-tools button {font-size:12px;padding:0 5px;gap:4px}
+    .landscape .notes-heading {font-size:22px}
+  }
+  @media(max-width:350px){#history-screen .browse-tools button {font-size:11px;padding:0 3px}.header .wordmark {font-size:23px}}
+</style>
+</head>
   <body>
     <!-- Elegant Modal System -->
     <div id="modal-overlay" class="modal-overlay">
@@ -1528,14 +1585,14 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 <path d="M12 18Q12 13 19 11Q22 9 28 11M22 14Q32 3 27 2Q24 1 23 6Q17 1 17 6Q17 10 28 11M28 8Q34 5 39 10Q41 9 43 11"/>
 <path d="M42 11Q53 2 54 9Q54 18 41 15Q39 19 35 17Q33 23 28 21Q26 26 23 25M20 23Q10 37 17 38Q25 39 23 25M24 30Q27 34 34 32M41 15Q50 25 37 31M29 26l.1.4M40 21l.1.4M34 25l1.5.6.7-1.6M35.5 25.6l.7 1.5"/>
 <path d="M10 46l1 5 4-.2.6-2M29 50l.6 3 4-.5.3-3.5M36 47l1 4 4-1-.2-3"/></svg>heartnotes</div>
-    <button class="history-tool" aria-label="Choose date" onclick="album.calendar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg></button>
-    <button class="history-tool" aria-label="Search notes" onclick="paperFilter('search')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg></button>
+
+
     <div>
       <button id="theme-toggle" aria-label="Change theme" class="button" onclick="window.toggleTheme()" style="margin-right: 10px; padding: 8px 12px; font-size: 0.8rem;">☀️</button>
       <!-- Authentication removed - automatic sync without signup -->
     </div>
     <div>
-      <button id="sign-out-btn" class="button" onclick="window.handleSignOut()" style="background: var(--accent-secondary); padding: 8px 12px; font-size: 0.8rem; display: none;">Sign Out</button>
+      <button id="sign-out-btn" class="button" onclick="window.handleSignOut()" style="background: var(--accent-secondary); padding: 8px 12px; font-size: 0.8rem; display: none;">Sign out</button>
     </div>
 
   </div>
@@ -1566,15 +1623,15 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     <form id="phone-form" hidden>
       <label for="phone-number">Mobile number</label>
       <input id="phone-number" type="tel" autocomplete="tel" aria-describedby="number-help" placeholder="(555) 123-4567" required>
-      <small id="number-help" hidden>Use a US mobile number.</small>
+      <small id="number-help" hidden>Include country code outside the US.</small>
       <input id="sms-code" enterkeyhint="done" aria-label="Verification code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit code" hidden>
       <div id="sms-check"></div>
-      <button id="sms-submit" class="button" type="submit">Text me a code</button>
+      <button id="sms-submit" class="button" type="submit">Send code</button>
       <button id="sms-reset" type="button" hidden>Change number</button>
       <button id="sms-resend" type="button" hidden>Resend code</button>
       <div id="sms-status" role="status"></div>
-      <small>By continuing, you agree to receive a text and share your number with Google for abuse prevention. SMS rates may apply.</small>
-      <button id="phone-back" type="button">Back to sign-in options</button>
+      <small>We’ll text a verification code. Google checks your number for abuse prevention. SMS rates may apply.</small>
+      <button id="phone-back" type="button">Other sign-in options</button>
     </form>
     <div id="auth-message" role="status" class="prompt" style="display: none; margin-top: 20px; padding: 15px; border-radius: 8px; background: rgba(255, 59, 48, 0.15); border: 2px solid rgba(255, 59, 48, 0.5); max-width: 90%; word-wrap: break-word; font-size: 0.95rem; font-weight: 500; text-align: center; color: #ff3b30 !important; z-index: 1000; position: relative;"></div>
   </div>
@@ -1593,7 +1650,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 
   <!-- History Screen -->
   <div id="history-screen" class="content hidden">
-    <div id="journal-status" role="status" aria-live="polite"></div>
+    
     <div class="landscape">
 <h1 class="notes-heading">All notes</h1>
 <button id="shelfOpen" onclick="album.shelf()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h5v16H3zM3 8h5M3 16h5M10 5l5-1 5 15-5 1zM12 9l4-1m-1 9 4-1"/></svg>Notebooks</button>
@@ -1607,23 +1664,18 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
 <path d="M94 96q-5-8 7-7 6-12 13 0 9-2 10 7M210 99q-2-13 9-12 8-18 15-5 14-2 12 12"/>
 </g><path d="M86 56l4 40m-12-34 9 8 11-14m176 4 5 35m-13-27 10 7 9-14M69 96q90 6 166 1t92 4M45 96l-2-6m6 6 3-8m249 7 3-6m-7 5-1-7"/>
 </svg></div>
-<div id="ribbon"></div>
+
 <dialog id="album" aria-labelledby="albumTitle"></dialog>
 
-    <div class="inspiration">
-      <blockquote id="quote" aria-live="polite"></blockquote>
-      <button type="button" onclick="newQuote()" aria-label="Another message" title="Another message"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button>
-    </div>
-    <div id="paper-search" hidden>
-      <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
-      <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
-    </div>
+
+
   <!-- Inline note composer -->
   <div id="entry-screen" class="hidden">
+    <h2 class="compose-heading">Write a note</h2>
     <h2 id="entry-date"></h2>
     <div id="reflection-question" aria-live="polite" class="prompt">What moment today felt like a gift from the universe?</div>
     <input type="text" id="title" aria-label="Note title" placeholder="Title (optional)">
-    <textarea id="reflection" aria-label="Note text" placeholder="Write a note…"></textarea>
+    <textarea id="reflection" aria-label="Note text" placeholder="What’s on your heart?"></textarea>
     <div>
       <div class="note-tools" role="group" aria-label="Writing tools">
         <button type="button" id="prompt-tool" onclick="newQuestion()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3c0 6-2 8-8 8 6 0 8 2 8 9 0-7 2-9 8-9-6 0-8-2-8-8ZM19 2v5m-2.5-2.5h5M19 16v5m-2.5-2.5h5"/></svg><span>New prompt</span></button>
@@ -1634,7 +1686,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
       <div class="note-actions">
         <span role="status" id="voice-status"></span>
         <button type="button" id="cancel-edit" hidden onclick="cancelNoteEdit()">Cancel edit</button>
-        <button type="button" id="save" onclick="saveReflection()" disabled>Save</button>
+        <button type="button" id="save" onclick="saveReflection()" disabled>Save note</button>
       </div>
       <input type="file" 
              accept="image/*,image/jpeg,image/jpg,image/png,image/gif,image/webp,image/heic,image/heif" 
@@ -1659,6 +1711,22 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
     </div>
   </div>
 
+    <details class="daily-inspiration"><summary>Daily inspiration</summary>
+    <div class="inspiration">
+      <blockquote id="quote" aria-live="polite"></blockquote>
+      <button type="button" onclick="newQuote()" aria-label="New inspiration" title="New inspiration"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg></button>
+    </div>
+</details>
+    <section class="past-notes-heading" aria-labelledby="past-notes-title">
+      <h2 id="past-notes-title">Past notes</h2>
+      <div class="browse-tools"><button class="history-tool" aria-label="Choose date" onclick="album.calendar()"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v16H4z M4 10h16M8 3v4m8-4v4"/></svg><span>Calendar</span></button><button class="history-tool" aria-label="Search notes" onclick="paperFilter('search')"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6"/></svg><span>Search</span></button></div>
+    </section>
+    <div id="ribbon"></div>
+    <div id="paper-search" hidden>
+      <input type="search" id="paper-query" aria-label="Filter notes" placeholder="Search notes…" oninput="refreshHistoryDisplay()">
+      <button aria-label="Clear filter" onclick="paperFilter()">Clear</button>
+    </div>
+    <div id="journal-status" role="status" aria-live="polite"></div>
     <div id="history-list"></div>
   </div>
   <div id="options-menu" class="options-menu">
@@ -1699,7 +1767,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
    if(r?.thumb){const pic=r.thumb();pic.className+=' tile';b.prepend(pic)}
  }
  function calendar(d=asDate(selected||key(new Date()))){
-   header('Revisit');
+   header('Calendar');
    const bar=add(dialog,'div','');bar.className='albumBar';
    const move=n=>calendar(new Date(d.getFullYear(),d.getMonth()+n,1));
    btn(bar,'‹',()=>move(-1),'Previous month');
@@ -1729,7 +1797,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
      if(!months.has(k))months.set(k,[]);
      months.get(k).push(row);
    }
-   if(!months.size)add(dialog,'p','Your first dated note will start a monthly notebook.');
+   if(!months.size)add(dialog,'p','Monthly notebooks appear when you save notes.');
    const grid=add(dialog,'div','');grid.className='books';
    for(const k of [...months.keys()].sort().reverse()){
      const group=months.get(k), b=btn(grid,'',()=>choose(k));
@@ -1832,7 +1900,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
         code.value = '';
         code.hidden = reset.hidden = resend.hidden = true;
         code.required = false;
-        submit.textContent = 'Text me a code';
+        submit.textContent = 'Send code';
         status.textContent = '';
       }
       reset.onclick = () => { restart(); phone.focus(); };
@@ -1900,7 +1968,7 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
             restart();
             status.textContent = 'That code expired. Request a new one.';
           } else if (reason === 'auth/too-many-requests') {
-            status.textContent = 'Firebase temporarily blocked repeated attempts. Wait before trying again.';
+            status.textContent = 'Too many attempts. Please try again later.';
           } else if (reason === 'auth/quota-exceeded') {
             status.textContent = 'Heartnotes has reached its SMS limit. Try again later.';
           } else if (reason === 'auth/invalid-verification-code') {
@@ -1910,15 +1978,15 @@ body .note-tools button:hover{box-shadow:0 3px 9px #72442518}
           } else if (!pending && ['auth/captcha-check-failed','auth/invalid-app-credential','auth/missing-app-credential',
                       'auth/check-timeout','auth/internal-error','auth/argument-error'].includes(reason)) {
             manualCheck = true;
-            status.textContent = 'Browser check failed. Try again and complete the visible check.';
+            status.textContent = 'Please try again and complete the security check.';
           } else {
             status.textContent = pending ? 'Could not verify. Check the latest code and tap Verify code.' :
               'Could not request a text. Check your US mobile number and connection.';
           }
-          if (/^auth\/[a-z-]+$/.test(reason)) status.textContent += ' (' + reason + ')';
+          if (reason) console.warn('Heartnotes phone sign-in:', reason);
         } finally {
           google.disabled = submit.disabled = reset.disabled = back.disabled = resend.disabled = code.readOnly = false;
-          submit.textContent = pending ? 'Verify code' : 'Text me a code';
+          submit.textContent = pending ? 'Verify code' : 'Send code';
           if (pending && code.value) { code.focus(); code.select?.(); }
           phone.readOnly = !!pending;
           if (verifier) {
@@ -3340,7 +3408,7 @@ Need help? Check the console for any error messages.`;
           
           // Reset save button
           saveButton.disabled = false;
-          saveButton.textContent = 'Save';
+          saveButton.textContent = 'Save note';
           
           album.clear(); document.getElementById('paper-query').value = '';
           document.getElementById('paper-search').hidden = true;
@@ -3358,7 +3426,7 @@ Need help? Check the console for any error messages.`;
           // Reset save button
           const saveButton = document.getElementById('save');
           saveButton.disabled = false;
-          saveButton.textContent = 'Save';
+          saveButton.textContent = 'Save note';
           
           // Handle specific error types (only show quota when Firestore explicitly reports it)
           let errorMessage = '';
@@ -3391,7 +3459,7 @@ Need help? Check the console for any error messages.`;
       const editor = document.getElementById('entry-screen');
       editor.classList.toggle('editing', index !== null);
       document.getElementById('cancel-edit').hidden = index === null;
-      document.getElementById('save').textContent = index === null ? 'Save' : 'Save changes';
+      document.getElementById('save').textContent = index === null ? 'Save note' : 'Save changes';
       document.getElementById('entry-screen').classList.remove('hidden');
       document.getElementById('history-screen').classList.remove('hidden');
       document.getElementById('options-menu').style.display = 'none';
@@ -4060,7 +4128,7 @@ Need help? Check the console for any error messages.`;
         if (!activeJournal(currentUser)) return;
         const rows = currentUser.preview || [];
         const label = document.createElement('p');
-        label.textContent = rows.length ? 'Recent reflections · Read-only preview' : 'Loading your reflections…';
+        label.textContent = rows.length ? 'Recent reflections · Read-only preview' : 'Loading notes…';
         list.append(label);
         if (rows.length) renderTimeline(list,rows.map(item => ({item})),getItemTime,true);
         if (currentUser.loading) return;
@@ -4116,17 +4184,12 @@ Need help? Check the console for any error messages.`;
       if (!reflections || reflections.length === 0) {
         const notice = document.createElement('div');
         notice.className = 'emptyJournal';
-        const account = auth?.currentUser;
-        const phoneLogin = account?.providerData?.some(p => p.providerId === 'phone');
-        notice.textContent = phoneLogin
-          ? 'No notes found for the phone number ending in ' + (account.phoneNumber || '').slice(-4) + '. If you used another sign-in before, try it again.'
-          : 'No notes found for this Google account. If you wrote your journal using a phone number, sign in with that number to see it.';
+        notice.textContent = 'No notes in this account yet. Write your first note above. Looking for older notes?';
         const change = document.createElement('button');
         change.type = 'button';
-        change.textContent = phoneLogin ? 'Switch account' : 'Sign out and use phone';
+        change.textContent = 'Switch sign-in method';
         change.onclick = async () => {
           await handleSignOut();
-          if (!auth.currentUser && !phoneLogin) document.getElementById('phone-option').click();
         };
         notice.append(change);
         list.append(notice);
@@ -4728,7 +4791,7 @@ Need help? Check the console for any error messages.`;
         isSaving = false;
         document.getElementById('entry-screen').inert = false;
         document.getElementById('history-list').inert = false;
-        document.getElementById('save').textContent = editingIndex === null ? 'Save' : 'Save changes';
+        document.getElementById('save').textContent = editingIndex === null ? 'Save note' : 'Save changes';
         checkSaveEnabled();
       }
     }
@@ -5255,7 +5318,7 @@ Need help? Check the console for any error messages.`;
       if (!session.preview.length && !session.loaded) void requestRecent(session, session.attempt);
       const slow = setTimeout(() => {
         if (session === currentUser && session.loading && !journalLoadFailed)
-          status.textContent = 'Signed in. Your notes and photos are still loading. You can start typing now.';
+          status.textContent = 'Still loading your notes and photos…';
       }, 3500);
       document.getElementById('history-list').setAttribute('aria-busy','true');
       checkSaveEnabled();
